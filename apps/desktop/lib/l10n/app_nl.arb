@@ -159,6 +159,8 @@
   "settingsLanguage": "Taal",
   "settingsLibraryDefaultPage": "Standaardpagina Bibliotheek",
   "langSystem": "Systeemtaal",
+  "desktopLyricsScale": "Grootte van het zwevende venster",
+  "desktopLyricsScaleHint": "Sleep de rechterbenedenhoek of knijp met twee vingers om het formaat te wijzigen. Dubbelklik op de hoek om terug te gaan naar 100%.",
   "settingsMiniLyric": "Songtekst altijd tonen in minispeler",
   "settingsKeepRunning": "Op de achtergrond blijven draaien na sluiten",
   "settingsTrackChangeNotification": "Melding bij wisselen van nummer",

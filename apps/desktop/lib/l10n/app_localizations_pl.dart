@@ -466,6 +466,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get langSystem => 'Język systemu';
 
   @override
+  String get desktopLyricsScale => 'Rozmiar pływającego okna';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Przeciągnij prawy dolny róg lub zsuń albo rozsuń dwa palce, aby zmienić rozmiar. Kliknij dwukrotnie róg, aby przywrócić 100%.';
+
+  @override
   String get settingsMiniLyric => 'Zawsze pokazuj tekst w miniodtwarzaczu';
 
   @override

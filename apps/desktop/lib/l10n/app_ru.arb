@@ -158,6 +158,8 @@
   "settingsLanguage": "Язык",
   "settingsLibraryDefaultPage": "Страница медиатеки по умолчанию",
   "langSystem": "Как в системе",
+  "desktopLyricsScale": "Размер окна с текстом",
+  "desktopLyricsScaleHint": "Потяните за правый нижний угол или сведите либо разведите два пальца. Дважды нажмите на угол, чтобы вернуть масштаб 100 %.",
   "settingsMiniLyric": "Всегда показывать текст в мини-плеере",
   "settingsKeepRunning": "Работать в фоне после закрытия окна",
   "settingsTrackChangeNotification": "Уведомлять о смене трека",

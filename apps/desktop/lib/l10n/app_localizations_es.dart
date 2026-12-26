@@ -466,6 +466,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get langSystem => 'Seguir al sistema';
 
   @override
+  String get desktopLyricsScale => 'Tamaño de la ventana flotante';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Arrastra la esquina inferior derecha o pellizca para cambiar el tamaño. Haz doble clic en esa esquina para volver al 100 %.';
+
+  @override
   String get settingsMiniLyric =>
       'Mostrar siempre la letra en el minirreproductor';
 

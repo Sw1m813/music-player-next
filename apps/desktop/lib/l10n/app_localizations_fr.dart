@@ -467,6 +467,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get langSystem => 'Suivre le système';
 
   @override
+  String get desktopLyricsScale => 'Taille de la fenêtre flottante';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Faites glisser le coin inférieur droit ou pincez avec deux doigts pour redimensionner. Double-cliquez sur ce coin pour revenir à 100 %.';
+
+  @override
   String get settingsMiniLyric =>
       'Toujours afficher les paroles dans le mini-lecteur';
 

@@ -159,6 +159,8 @@
   "settingsLanguage": "Idioma",
   "settingsLibraryDefaultPage": "Página inicial da Biblioteca",
   "langSystem": "Seguir sistema",
+  "desktopLyricsScale": "Tamanho da janela flutuante",
+  "desktopLyricsScaleHint": "Arraste o canto inferior direito ou faça o gesto de pinça para redimensionar. Clique duas vezes nesse canto para voltar a 100%.",
   "settingsMiniLyric": "Sempre mostrar letras no miniplayer",
   "settingsKeepRunning": "Continuar em segundo plano ao fechar a janela",
   "settingsTrackChangeNotification": "Notificar ao trocar de faixa",

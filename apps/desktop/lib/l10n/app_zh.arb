@@ -201,6 +201,10 @@
     "description": "Settings label: default tab opened when entering the Library page"
   },
   "langSystem": "跟随系统",
+  "desktopLyricsScale": "悬浮窗大小",
+  "@desktopLyricsScale": {"description": "Scale of the entire floating desktop lyrics window on macOS"},
+  "desktopLyricsScaleHint": "拖动右下角或在悬浮窗上双指捏合调整大小。双击右下角恢复 100%。",
+  "@desktopLyricsScaleHint": {"description": "How to resize the floating lyrics window and reset its scale on macOS"},
   "settingsMiniLyric": "迷你播放器始终显示歌词",
   "@settingsMiniLyric": {
     "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonara/extensions/ext_settings_widgets.dart';
+import 'package:sonara/l10n/l10n.dart';
 import 'package:sonara/pages/settings.dart';
 import 'package:sonara/state.dart';
 import 'package:ypm_extensions_core/ypm_extensions_core.dart';
@@ -39,6 +40,7 @@ void main() {
         ),
       );
       app.desktopLyrics.attach();
+      if (Platform.isMacOS) await app.desktopLyrics.setWindowScale(1);
       final strings = ExtStrings.of(language);
       await tester.pumpWidget(appFor(app, locale: Locale(language)));
       openSettings(app, SettingsTab.lyrics);
@@ -62,6 +64,28 @@ void main() {
       expect(app.desktopLyrics.visible, isTrue);
       await tapSetting(strings.desktopLyricsLock);
       expect(app.desktopLyrics.locked, isTrue);
+      if (Platform.isMacOS) {
+        final scale = find.byWidgetPredicate(
+          (w) => w is ExtRangeStepper && w.label == L.desktopLyricsScale,
+        );
+        final plus = find.descendant(
+          of: scale,
+          matching: find.byWidgetPredicate(
+            (w) => w is ExtActionChip && w.label == '+',
+          ),
+        );
+        await tester.ensureVisible(plus);
+        await tester.pump();
+        final before = (app.desktopLyrics.windowScale * 100).round();
+        await tester.tap(plus);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(app.desktopLyrics.windowScale, (before + 5) / 100);
+        expect(
+          tester.widget<ExtRangeStepper>(scale).valueText,
+          '${before + 5}%',
+        );
+        expect(app.desktopLyrics.locked, isTrue);
+      }
       final classic = find.byWidgetPredicate(
         (w) =>
             w is ExtActionChip && w.label == strings.desktopLyricsStyleClassic,
@@ -79,4 +103,56 @@ void main() {
       expect(tester.takeException(), isNull);
     }, skip: !Platform.isMacOS && !Platform.isWindows);
   }
+
+  testWidgets('Mac resize persists once and preserves width and typography', (
+    tester,
+  ) async {
+    const channel = MethodChannel('sonara/desktop_lyrics');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final configs = <Map>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'configure') configs.add(call.arguments as Map);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final app = AppState();
+    addTearDown(app.dispose);
+    final controller = app.desktopLyrics..attach();
+    await controller.setFontSize(34);
+    await controller.setWidthScale(0.85);
+    await controller.setWindowScale(5);
+    expect(configs.last['windowScale'], 1.75);
+    await controller.setWindowScale(0);
+    expect(configs.last['windowScale'], 0.75);
+    final before = configs.length;
+    Future<void> resize(Object value) async {
+      await messenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(
+          MethodCall('onResize', {'windowScale': value}),
+        ),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    await resize(1.23);
+    await resize(double.nan);
+    await resize('invalid');
+    expect(
+      configs.length,
+      before,
+      reason: 'native resize must not echo configure',
+    );
+    expect(controller.windowScale, 1.23);
+    final next = AppState();
+    addTearDown(next.dispose);
+    next.desktopLyrics.attach();
+    await tester.pump();
+    expect(next.desktopLyrics.windowScale, 1.23);
+    expect(next.desktopLyrics.fontSize, 34);
+    expect(next.desktopLyrics.widthScale, 0.85);
+    expect(configs.last['windowScale'], 1.23);
+    expect(configs.last['labels']['size'], L.desktopLyricsScale);
+  }, skip: !Platform.isMacOS);
 }

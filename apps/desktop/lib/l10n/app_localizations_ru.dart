@@ -466,6 +466,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get langSystem => 'Как в системе';
 
   @override
+  String get desktopLyricsScale => 'Размер окна с текстом';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Потяните за правый нижний угол или сведите либо разведите два пальца. Дважды нажмите на угол, чтобы вернуть масштаб 100 %.';
+
+  @override
   String get settingsMiniLyric => 'Всегда показывать текст в мини-плеере';
 
   @override

@@ -466,6 +466,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get langSystem => 'Sistemi İzle';
 
   @override
+  String get desktopLyricsScale => 'Yüzen pencere boyutu';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Boyutu değiştirmek için sağ alt köşeyi sürükleyin veya iki parmağınızı yaklaştırıp uzaklaştırın. %100’e dönmek için köşeye çift tıklayın.';
+
+  @override
   String get settingsMiniLyric =>
       'Mini oynatıcıda şarkı sözlerini her zaman göster';
 

@@ -20,6 +20,7 @@ final class DesktopLyrics: NSObject {
   private let surface = DesktopLyricsView(frame: .zero)
   private var labels = [String: String]()
   private var positioning = false
+  private var windowScale: CGFloat = 1
   private(set) var locked: Bool
   private(set) var visible = false
   var send: ((String, [String: Any]) -> Void)?
@@ -31,6 +32,9 @@ final class DesktopLyrics: NSObject {
     surface.action = { [weak self] in self?.performAction($0) }
     surface.seek = { [weak self] in self?.send?("onSeek", ["fraction": $0]) }
     surface.contextMenu = { [weak self] in self?.makeMenu() }
+    surface.resize = { [weak self] scale, topLeft, finished in
+      self?.resize(scale, topLeft: topLeft, finished: finished)
+    }
     NotificationCenter.default.addObserver(
       self, selector: #selector(screensChanged),
       name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -42,8 +46,11 @@ final class DesktopLyrics: NSObject {
   func configure(_ values: [String: Any]) {
     let first = labels.isEmpty
     labels = values["labels"] as? [String: String] ?? [:]
+    if !surface.resizing, let scale = values["windowScale"] as? NSNumber, scale.doubleValue.isFinite {
+      windowScale = Self.clampScale(CGFloat(scale.doubleValue))
+    }
     surface.configure(values, labels: labels)
-    if visible { positionPanel() }
+    if visible && !surface.resizing { positionPanel() }
     if first { reportState() }
   }
 
@@ -58,7 +65,7 @@ final class DesktopLyrics: NSObject {
           let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 256
+            kCGImageSourceThumbnailMaxPixelSize: 384
           ] as CFDictionary) else { return surface.setCover(nil) }
     surface.setCover(NSImage(cgImage: thumbnail, size: .zero))
   }
@@ -118,31 +125,50 @@ final class DesktopLyrics: NSObject {
   }
 
   @objc private func screensChanged() {
+    surface.finishResize()
     if visible { positionPanel() }
   }
 
   @objc private func panelMoved() {
-    guard !positioning, let frame = panel?.frame else { return }
+    guard !positioning, !surface.resizing, let frame = panel?.frame else { return }
     // A bottom-centre anchor survives changes of style, font and screen scale.
     defaults.set([frame.midX, frame.minY], forKey: positionKey)
   }
 
-  private func positionPanel() {
+  static func clampScale(_ value: CGFloat) -> CGFloat { min(1.75, max(0.75, value)) }
+
+  private func resize(_ scale: CGFloat, topLeft: NSPoint? = nil, finished: Bool = true) {
+    guard scale.isFinite else { return }
+    windowScale = Self.clampScale(scale)
+    positionPanel(topLeft: topLeft)
+    // Keep live resizing on the AppKit thread. Dart owns the persisted
+    // setting, so send just the final value rather than one message per frame.
+    if finished {
+      if topLeft != nil { panelMoved() }
+      send?("onResize", ["windowScale": Double(windowScale)])
+    }
+  }
+
+  private func positionPanel(topLeft: NSPoint? = nil) {
     guard let panel = panel, let main = NSScreen.main else { return }
     let saved = defaults.array(forKey: positionKey) as? [CGFloat]
     let anchor = saved.flatMap { $0.count == 2 ? NSPoint(x: $0[0], y: $0[1]) : nil }
-    let target = anchor.flatMap { point in NSScreen.screens.first { $0.frame.contains(point) } }
+    let target = (topLeft ?? anchor).flatMap { point in NSScreen.screens.first { $0.frame.contains(point) } }
     let frame = (target ?? main).visibleFrame.insetBy(dx: 6, dy: 6)
-    let size = surface.preferredSize
-    let w = min(size.width, frame.width)
-    let h = min(size.height, frame.height)
-    let x = target == nil ? frame.midX : anchor?.x ?? frame.midX
-    let y = target == nil ? frame.minY + 46 : anchor?.y ?? frame.minY
-    let next = NSRect(x: min(max(x - w / 2, frame.minX), frame.maxX - w),
-                      y: min(max(y, frame.minY), frame.maxY - h), width: w, height: h)
+    let size = surface.baseSize
+    // Fit small displays without losing the requested size on a larger one.
+    let scale = min(windowScale, frame.width / size.width, frame.height / size.height)
+    let w = min((size.width * scale).rounded(), frame.width)
+    let h = min((size.height * scale).rounded(), frame.height)
+    let center = target == nil ? frame.midX : anchor?.x ?? frame.midX
+    let x = topLeft?.x ?? center - w / 2
+    let y = topLeft.map { $0.y - h } ?? (target == nil ? frame.minY + 46 : anchor?.y ?? frame.minY)
+    let next = NSRect(x: min(max(x.rounded(), frame.minX), frame.maxX - w),
+                      y: min(max(y.rounded(), frame.minY), frame.maxY - h), width: w, height: h)
     positioning = true
     panel.title = labels["title"] ?? ""
-    panel.setFrame(next.integral, display: true)
+    surface.setScale(scale)
+    if panel.frame != next { panel.setFrame(next, display: true) }
     positioning = false
   }
 
@@ -159,12 +185,27 @@ final class DesktopLyrics: NSObject {
     if visible {
       add("lock", locked ? "unlock" : "lock")
       add("toggleStyle", surface.card ? "classic" : "card")
+      if let title = labels["size"] {
+        let sizes = NSMenu(title: title)
+        for value in [75, 100, 125, 150, 175] {
+          let text = NumberFormatter.localizedString(from: NSNumber(value: Double(value) / 100), number: .percent)
+          let item = sizes.addItem(withTitle: text, action: #selector(sizeAction(_:)), keyEquivalent: "")
+          item.tag = value
+          item.target = self
+          item.state = Int((windowScale * 100).rounded()) == value ? .on : .off
+        }
+        menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = sizes
+      }
       menu.addItem(.separator())
       add("hide", "hide")
     } else {
       add("show", "show")
     }
     return menu
+  }
+
+  @objc private func sizeAction(_ item: NSMenuItem) {
+    resize(CGFloat(item.tag) / 100)
   }
 
   @objc private func menuAction(_ item: NSMenuItem) {

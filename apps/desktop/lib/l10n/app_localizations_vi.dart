@@ -467,6 +467,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get langSystem => 'Theo hệ thống';
 
   @override
+  String get desktopLyricsScale => 'Kích thước cửa sổ nổi';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Kéo góc dưới bên phải hoặc chụm hay mở hai ngón tay để đổi kích thước. Nhấp đúp vào góc đó để trở về 100%.';
+
+  @override
   String get settingsMiniLyric =>
       'Luôn hiện lời bài hát trên trình phát thu gọn';
 

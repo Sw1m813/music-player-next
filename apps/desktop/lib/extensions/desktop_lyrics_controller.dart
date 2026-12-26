@@ -32,6 +32,7 @@ class DesktopLyricsController extends ChangeNotifier {
   bool textStroke = true;
   double fontSize = 28.0;
   double widthScale = 1.0;
+  double windowScale = 1.0;
 
   /// Null means "follow active theme's style (defaulting to card)".
   ThemeDesktopLyricsStyle? userStyleOverride;
@@ -63,12 +64,13 @@ class DesktopLyricsController extends ChangeNotifier {
   int _lastThemeRev = -1;
   bool _lastDark = true;
 
-  String? _lastLanguage;
+  Locale? _lastLocale;
   ({LyricLine? line, String text, bool simulate, int duration})? _lastTimeline;
   int? _lastPosition;
   bool? _lastRunning;
 
   bool get supported => Platform.isWindows || Platform.isMacOS;
+  bool get supportsResize => Platform.isMacOS;
 
   ThemeDesktopLyricsStyle get effectiveStyle =>
       userStyleOverride ??
@@ -106,6 +108,7 @@ class DesktopLyricsController extends ChangeNotifier {
     if (raw['widthScale'] is num) {
       widthScale = (raw['widthScale'] as num).toDouble().clamp(0.75, 1.4);
     }
+    if (supportsResize) windowScale = _scale(raw['windowScale']) ?? 1.0;
     if (raw['style'] is String) {
       userStyleOverride = ThemeDesktopLyricsStyle.fromWire(
         raw['style'] as String,
@@ -138,6 +141,7 @@ class DesktopLyricsController extends ChangeNotifier {
       'textStroke': textStroke,
       'fontSize': fontSize,
       'widthScale': widthScale,
+      if (supportsResize) 'windowScale': windowScale,
       if (userStyleOverride != null) 'style': userStyleOverride!.name,
       if (userOpacityOverride != null) 'opacity': userOpacityOverride,
       if (glowOverride != null) 'glow': glowOverride,
@@ -203,6 +207,10 @@ class DesktopLyricsController extends ChangeNotifier {
           case 'toggleStyle':
             await toggleStyle();
         }
+      case 'onResize':
+        // The native panel has already applied the gesture. Do not send a
+        // stale configure back while the next gesture is starting.
+        if (supportsResize) _rememberScale(args['windowScale']);
       case 'onSeek':
         final fracRaw = args['fraction'];
         final frac = fracRaw is num ? fracRaw.toDouble() : null;
@@ -217,7 +225,7 @@ class DesktopLyricsController extends ChangeNotifier {
     // Detect dark/light swatch or theme revision changes that bypass themeEngine.
     if (app.themeRevision != _lastThemeRev ||
         P.dark != _lastDark ||
-        _lastLanguage != currentLocale.languageCode) {
+        _lastLocale != currentLocale) {
       unawaited(_syncConfig());
     }
     unawaited(_syncCoverIfNeeded());
@@ -373,6 +381,23 @@ class DesktopLyricsController extends ChangeNotifier {
     await _syncConfig();
   }
 
+  static double? _scale(Object? value) => value is num && value.isFinite
+      ? value.toDouble().clamp(0.75, 1.75)
+      : null;
+
+  bool _rememberScale(Object? value) {
+    final next = _scale(value);
+    if (next == null || next == windowScale) return false;
+    windowScale = next;
+    _persistPrefs();
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> setWindowScale(double value) async {
+    if (supportsResize && _rememberScale(value)) await _syncConfig();
+  }
+
   Future<void> setCustomColorsEnabled(bool enabled) async {
     customColorsEnabled = enabled;
     _persistPrefs();
@@ -421,7 +446,7 @@ class DesktopLyricsController extends ChangeNotifier {
     if (!supported) return;
     _lastThemeRev = app.themeRevision;
     _lastDark = P.dark;
-    _lastLanguage = currentLocale.languageCode;
+    _lastLocale = currentLocale;
     final strings = ExtStrings.of(currentLocale.languageCode);
     final dl = activeTheme.desktopLyricsTheme;
     final themeBg = dl?.backgroundColor != null
@@ -476,6 +501,7 @@ class DesktopLyricsController extends ChangeNotifier {
         'boldFont': boldFont,
         'textStroke': textStroke,
         'widthScale': widthScale,
+        if (supportsResize) 'windowScale': windowScale,
         'bgArgb': baseBg.toARGB32(),
         'bgOpacity': effectiveOpacity,
         'borderArgb': themeBorder.toARGB32(),
@@ -513,6 +539,8 @@ class DesktopLyricsController extends ChangeNotifier {
             'unlock': strings.desktopLyricsUnlock,
             'hide': strings.desktopLyricsHide,
             'progress': strings.desktopLyricsShowProgress,
+            'size': L.desktopLyricsScale,
+            'sizeHint': L.desktopLyricsScaleHint,
           },
       });
     } catch (_) {}

@@ -159,6 +159,8 @@
   "settingsLanguage": "Dil",
   "settingsLibraryDefaultPage": "Varsayılan Kitaplık Sayfası",
   "langSystem": "Sistemi İzle",
+  "desktopLyricsScale": "Yüzen pencere boyutu",
+  "desktopLyricsScaleHint": "Boyutu değiştirmek için sağ alt köşeyi sürükleyin veya iki parmağınızı yaklaştırıp uzaklaştırın. %100’e dönmek için köşeye çift tıklayın.",
   "settingsMiniLyric": "Mini oynatıcıda şarkı sözlerini her zaman göster",
   "settingsKeepRunning": "Pencere kapatıldığında arka planda çalışmaya devam et",
   "settingsTrackChangeNotification": "Parça değiştiğinde bildirim gönder",

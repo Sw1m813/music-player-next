@@ -464,6 +464,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get langSystem => '跟随系统';
 
   @override
+  String get desktopLyricsScale => '悬浮窗大小';
+
+  @override
+  String get desktopLyricsScaleHint => '拖动右下角或在悬浮窗上双指捏合调整大小。双击右下角恢复 100%。';
+
+  @override
   String get settingsMiniLyric => '迷你播放器始终显示歌词';
 
   @override
@@ -2667,6 +2673,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get langSystem => '跟隨系統';
+
+  @override
+  String get desktopLyricsScale => '浮動視窗大小';
+
+  @override
+  String get desktopLyricsScaleHint => '拖移右下角或在浮動視窗上用兩指縮放。按兩下右下角即可回到 100%。';
 
   @override
   String get settingsMiniLyric => '迷你播放器一律顯示歌詞';

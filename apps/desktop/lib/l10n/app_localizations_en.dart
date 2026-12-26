@@ -467,6 +467,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get langSystem => 'Follow System';
 
   @override
+  String get desktopLyricsScale => 'Overlay size';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Drag the lower-right corner or pinch to resize. Double-click the corner to return to 100%.';
+
+  @override
   String get settingsMiniLyric => 'Always show lyrics in mini player';
 
   @override

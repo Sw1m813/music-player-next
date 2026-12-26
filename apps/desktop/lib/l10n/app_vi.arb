@@ -159,6 +159,8 @@
   "settingsLanguage": "Ngôn ngữ",
   "settingsLibraryDefaultPage": "Trang mặc định của Thư viện",
   "langSystem": "Theo hệ thống",
+  "desktopLyricsScale": "Kích thước cửa sổ nổi",
+  "desktopLyricsScaleHint": "Kéo góc dưới bên phải hoặc chụm hay mở hai ngón tay để đổi kích thước. Nhấp đúp vào góc đó để trở về 100%.",
   "settingsMiniLyric": "Luôn hiện lời bài hát trên trình phát thu gọn",
   "settingsKeepRunning": "Tiếp tục chạy nền khi đóng cửa sổ",
   "settingsTrackChangeNotification": "Thông báo khi chuyển bài",

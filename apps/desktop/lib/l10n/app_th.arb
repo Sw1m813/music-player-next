@@ -159,6 +159,8 @@
   "settingsLanguage": "ภาษา",
   "settingsLibraryDefaultPage": "หน้าเริ่มต้นของคลังเพลง",
   "langSystem": "ตามระบบ",
+  "desktopLyricsScale": "ขนาดหน้าต่างลอย",
+  "desktopLyricsScaleHint": "ลากมุมขวาล่างหรือใช้สองนิ้วจีบเข้าหรือกางออกเพื่อปรับขนาด ดับเบิลคลิกที่มุมเพื่อกลับไปที่ 100%",
   "settingsMiniLyric": "แสดงเนื้อเพลงบนมินิเพลเยอร์ตลอดเวลา",
   "settingsKeepRunning": "ทำงานต่อในพื้นหลังเมื่อปิดหน้าต่าง",
   "settingsTrackChangeNotification": "แจ้งเตือนเมื่อเปลี่ยนเพลง",

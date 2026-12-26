@@ -159,6 +159,8 @@
   "settingsLanguage": "Bahasa",
   "settingsLibraryDefaultPage": "Halaman default Pustaka",
   "langSystem": "Ikuti sistem",
+  "desktopLyricsScale": "Ukuran jendela mengambang",
+  "desktopLyricsScaleHint": "Seret sudut kanan bawah atau cubit dengan dua jari untuk mengubah ukuran. Klik dua kali sudut itu untuk kembali ke 100%.",
   "settingsMiniLyric": "Selalu tampilkan lirik di pemutar mini",
   "settingsKeepRunning": "Tetap berjalan di latar belakang saat jendela ditutup",
   "settingsTrackChangeNotification": "Notifikasi saat lagu berganti",

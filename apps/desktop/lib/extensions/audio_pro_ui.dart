@@ -474,6 +474,31 @@ class DesktopLyricsSettingsSection extends StatelessWidget {
                     ),
                   ),
                   const ExtDivider(),
+                  if (lyrics.supportsResize) ...[
+                    ExtRangeStepper(
+                      label: context.l10n.desktopLyricsScale,
+                      value: (lyrics.windowScale * 100).roundToDouble(),
+                      spec: const RangeSpec(
+                        min: 75,
+                        max: 175,
+                        step: 5,
+                        defaultValue: 100,
+                      ),
+                      valueText: '${(lyrics.windowScale * 100).round()}%',
+                      onChanged: (v) => lyrics.setWindowScale(v / 100),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: tx(
+                        context.l10n.desktopLyricsScaleHint,
+                        11,
+                        w: w500,
+                        c: P.faint,
+                        lines: null,
+                      ),
+                    ),
+                    const ExtDivider(),
+                  ],
                   ExtSettingRow(
                     label: s.desktopLyricsWidth,
                     trailing: Wrap(

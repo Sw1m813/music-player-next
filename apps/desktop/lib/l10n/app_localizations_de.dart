@@ -466,6 +466,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get langSystem => 'Systemsprache';
 
   @override
+  String get desktopLyricsScale => 'Größe des Liedtextfensters';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Zum Skalieren die rechte untere Ecke ziehen oder zwei Finger zusammen- oder auseinanderziehen. Ein Doppelklick auf die Ecke stellt 100 % wieder her.';
+
+  @override
   String get settingsMiniLyric => 'Songtext im Mini-Player immer anzeigen';
 
   @override

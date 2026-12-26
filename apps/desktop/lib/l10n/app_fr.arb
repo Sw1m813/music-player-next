@@ -158,6 +158,8 @@
   "settingsLanguage": "Langue",
   "settingsLibraryDefaultPage": "Page par défaut de la bibliothèque",
   "langSystem": "Suivre le système",
+  "desktopLyricsScale": "Taille de la fenêtre flottante",
+  "desktopLyricsScaleHint": "Faites glisser le coin inférieur droit ou pincez avec deux doigts pour redimensionner. Double-cliquez sur ce coin pour revenir à 100 %.",
   "settingsMiniLyric": "Toujours afficher les paroles dans le mini-lecteur",
   "settingsKeepRunning": "Continuer en arrière-plan après la fermeture",
   "settingsTrackChangeNotification": "Notifier au changement de titre",

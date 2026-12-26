@@ -467,6 +467,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get langSystem => 'Systeemtaal';
 
   @override
+  String get desktopLyricsScale => 'Grootte van het zwevende venster';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Sleep de rechterbenedenhoek of knijp met twee vingers om het formaat te wijzigen. Dubbelklik op de hoek om terug te gaan naar 100%.';
+
+  @override
   String get settingsMiniLyric => 'Songtekst altijd tonen in minispeler';
 
   @override

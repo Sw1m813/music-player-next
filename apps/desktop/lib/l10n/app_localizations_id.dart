@@ -467,6 +467,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get langSystem => 'Ikuti sistem';
 
   @override
+  String get desktopLyricsScale => 'Ukuran jendela mengambang';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Seret sudut kanan bawah atau cubit dengan dua jari untuk mengubah ukuran. Klik dua kali sudut itu untuk kembali ke 100%.';
+
+  @override
   String get settingsMiniLyric => 'Selalu tampilkan lirik di pemutar mini';
 
   @override

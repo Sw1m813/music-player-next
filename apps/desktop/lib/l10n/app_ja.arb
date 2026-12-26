@@ -158,6 +158,8 @@
   "settingsLanguage": "言語",
   "settingsLibraryDefaultPage": "ライブラリのデフォルトページ",
   "langSystem": "システムに従う",
+  "desktopLyricsScale": "フローティングウインドウのサイズ",
+  "desktopLyricsScaleHint": "右下の角をドラッグするか、2本指でピンチしてサイズを変更します。右下の角をダブルクリックすると100%に戻ります。",
   "settingsMiniLyric": "ミニプレイヤーに常に歌詞を表示",
   "settingsKeepRunning": "ウィンドウを閉じてもバックグラウンドで実行",
   "settingsTrackChangeNotification": "曲の切り替え時にシステム通知を表示",

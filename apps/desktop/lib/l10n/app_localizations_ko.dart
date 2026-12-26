@@ -464,6 +464,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get langSystem => '시스템 설정 따르기';
 
   @override
+  String get desktopLyricsScale => '플로팅 창 크기';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      '오른쪽 아래 모서리를 드래그하거나 두 손가락으로 오므리거나 벌려 크기를 조절하세요. 모서리를 이중 클릭하면 100%로 돌아갑니다.';
+
+  @override
   String get settingsMiniLyric => '미니 플레이어에 항상 가사 표시';
 
   @override

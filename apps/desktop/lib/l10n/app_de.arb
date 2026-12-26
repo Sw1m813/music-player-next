@@ -158,6 +158,8 @@
   "settingsLanguage": "Sprache",
   "settingsLibraryDefaultPage": "Standard-Mediathekseite",
   "langSystem": "Systemsprache",
+  "desktopLyricsScale": "Größe des Liedtextfensters",
+  "desktopLyricsScaleHint": "Zum Skalieren die rechte untere Ecke ziehen oder zwei Finger zusammen- oder auseinanderziehen. Ein Doppelklick auf die Ecke stellt 100 % wieder her.",
   "settingsMiniLyric": "Songtext im Mini-Player immer anzeigen",
   "settingsKeepRunning": "Nach dem Schließen im Hintergrund weiterlaufen",
   "settingsTrackChangeNotification": "Bei Titelwechsel benachrichtigen",

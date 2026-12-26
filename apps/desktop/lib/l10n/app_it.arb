@@ -159,6 +159,8 @@
   "settingsLanguage": "Lingua",
   "settingsLibraryDefaultPage": "Pagina predefinita Libreria",
   "langSystem": "Segui sistema",
+  "desktopLyricsScale": "Dimensioni della finestra mobile",
+  "desktopLyricsScaleHint": "Trascina l’angolo in basso a destra o usa due dita per ridimensionare. Fai doppio clic sull’angolo per tornare al 100%.",
   "settingsMiniLyric": "Mostra sempre il testo nel mini player",
   "settingsKeepRunning": "Continua in background alla chiusura della finestra",
   "settingsTrackChangeNotification": "Notifica al cambio brano",

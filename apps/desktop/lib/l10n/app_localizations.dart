@@ -1027,6 +1027,18 @@ abstract class AppLocalizations {
   /// **'跟随系统'**
   String get langSystem;
 
+  /// Scale of the entire floating desktop lyrics window on macOS
+  ///
+  /// In zh, this message translates to:
+  /// **'悬浮窗大小'**
+  String get desktopLyricsScale;
+
+  /// How to resize the floating lyrics window and reset its scale on macOS
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动右下角或在悬浮窗上双指捏合调整大小。双击右下角恢复 100%。'**
+  String get desktopLyricsScaleHint;
+
   /// Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar
   ///
   /// In zh, this message translates to:

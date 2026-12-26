@@ -467,6 +467,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get langSystem => 'Segui sistema';
 
   @override
+  String get desktopLyricsScale => 'Dimensioni della finestra mobile';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Trascina l’angolo in basso a destra o usa due dita per ridimensionare. Fai doppio clic sull’angolo per tornare al 100%.';
+
+  @override
   String get settingsMiniLyric => 'Mostra sempre il testo nel mini player';
 
   @override

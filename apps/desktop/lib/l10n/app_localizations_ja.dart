@@ -464,6 +464,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get langSystem => 'システムに従う';
 
   @override
+  String get desktopLyricsScale => 'フローティングウインドウのサイズ';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      '右下の角をドラッグするか、2本指でピンチしてサイズを変更します。右下の角をダブルクリックすると100%に戻ります。';
+
+  @override
   String get settingsMiniLyric => 'ミニプレイヤーに常に歌詞を表示';
 
   @override

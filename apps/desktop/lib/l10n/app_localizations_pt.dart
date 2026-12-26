@@ -467,6 +467,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get langSystem => 'Seguir sistema';
 
   @override
+  String get desktopLyricsScale => 'Tamanho da janela flutuante';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'Arraste o canto inferior direito ou faça o gesto de pinça para redimensionar. Clique duas vezes nesse canto para voltar a 100%.';
+
+  @override
   String get settingsMiniLyric => 'Sempre mostrar letras no miniplayer';
 
   @override

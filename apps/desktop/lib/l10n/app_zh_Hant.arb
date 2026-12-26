@@ -158,6 +158,8 @@
   "settingsLanguage": "語言",
   "settingsLibraryDefaultPage": "音樂庫預設頁面",
   "langSystem": "跟隨系統",
+  "desktopLyricsScale": "浮動視窗大小",
+  "desktopLyricsScaleHint": "拖移右下角或在浮動視窗上用兩指縮放。按兩下右下角即可回到 100%。",
   "settingsMiniLyric": "迷你播放器一律顯示歌詞",
   "settingsKeepRunning": "關閉視窗後繼續在背景執行",
   "settingsTrackChangeNotification": "切換歌曲時傳送系統通知",

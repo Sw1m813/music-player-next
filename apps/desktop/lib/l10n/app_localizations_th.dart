@@ -466,6 +466,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get langSystem => 'ตามระบบ';
 
   @override
+  String get desktopLyricsScale => 'ขนาดหน้าต่างลอย';
+
+  @override
+  String get desktopLyricsScaleHint =>
+      'ลากมุมขวาล่างหรือใช้สองนิ้วจีบเข้าหรือกางออกเพื่อปรับขนาด ดับเบิลคลิกที่มุมเพื่อกลับไปที่ 100%';
+
+  @override
   String get settingsMiniLyric => 'แสดงเนื้อเพลงบนมินิเพลเยอร์ตลอดเวลา';
 
   @override

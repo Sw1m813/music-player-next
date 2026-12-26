@@ -158,6 +158,8 @@
   "settingsLanguage": "Language",
   "settingsLibraryDefaultPage": "Default Library Page",
   "langSystem": "Follow System",
+  "desktopLyricsScale": "Overlay size",
+  "desktopLyricsScaleHint": "Drag the lower-right corner or pinch to resize. Double-click the corner to return to 100%.",
   "settingsMiniLyric": "Always show lyrics in mini player",
   "settingsKeepRunning": "Keep running after closing window",
   "settingsTrackChangeNotification": "Notify on track change",
