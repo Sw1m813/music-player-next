@@ -476,14 +476,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       ],
     );
     return _withTitlebar(
-      background: ColoredBox(
-        color: P.ground,
-        child: const ThemeBackdropLayer(),
-      ),
+      background: ColoredBox(color: P.ground),
       child: Stack(
         children: [
           Positioned.fill(
-            top: full ? 0 : _titlebarHeight,
             child: AnimatedBuilder(
               animation: _npController,
               builder: (context, child) {
@@ -505,7 +501,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               child: RepaintBoundary(
                 child: Stack(
                   fit: StackFit.expand,
-                  children: [const ThemeBackdropLayer(), underlay],
+                  // Fit the wallpaper once to the whole window, including the
+                  // transparent title bar. Only interactive content is inset.
+                  children: [
+                    const ThemeBackdropLayer(),
+                    Positioned.fill(
+                      top: full ? 0 : _titlebarHeight,
+                      child: underlay,
+                    ),
+                  ],
                 ),
               ),
             ),
