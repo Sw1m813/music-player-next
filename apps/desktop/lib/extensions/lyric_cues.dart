@@ -28,19 +28,26 @@ List<LyricCue> lyricCues(
       : trackEndMs > line.start
       ? trackEndMs
       : line.start + 4000;
+  // Providers and fonts can use different apostrophes. Each replacement is
+  // one UTF-16 code unit, keeping indices in the original display string.
+  final normalized = text.replaceAll(_curlyApostrophe, "'");
   if (!translation && line.hasWordTimings) {
     final units = expandWordTimingsForDisplay([
       for (final w in line.words)
-        (startMs: w.start, endMs: w.end, text: w.text),
+        (
+          startMs: w.start,
+          endMs: w.end,
+          text: w.text.replaceAll(_curlyApostrophe, "'"),
+        ),
     ], end);
-    final matched = _matchCues(text, units);
+    final matched = _matchCues(normalized, units);
     if (matched.isNotEmpty) return matched;
   }
   if (!simulate) return const [];
   return _matchCues(
-    text,
+    normalized,
     buildSimulatedWordTimings(
-      text: text,
+      text: normalized,
       lineStartMs: line.start,
       lineEndMs: end,
     ),
@@ -48,6 +55,9 @@ List<LyricCue> lyricCues(
 }
 
 final _space = RegExp(r'\s+');
+
+final _curlyApostrophe = RegExp('[‘’ʼ＇]');
+final _wordJoin = RegExp(r"(?<=[\p{L}\p{N}])'(?=[\p{L}\p{N}])", unicode: true);
 
 List<LyricCue> _matchCues(String text, List<KaraokeWordTiming> units) {
   if (units.isEmpty) return const [];
@@ -64,6 +74,15 @@ List<LyricCue> _matchCues(String text, List<KaraokeWordTiming> units) {
     offset = next;
   }
   final compact = text.replaceAll(_space, '');
+  // A standalone punctuation timestamp can be late, missing, or out of
+  // order. Keep contractions on a single sweep between the spoken letters.
+  final joins = <int>{
+    if (text.contains("'"))
+      for (final match in _wordJoin.allMatches(text)) ...[
+        match.start,
+        match.end,
+      ],
+  };
   final result = <LyricCue>[];
   var cursor = 0;
   for (final unit in units) {
@@ -80,6 +99,13 @@ List<LyricCue> _matchCues(String text, List<KaraokeWordTiming> units) {
       from = previous.from;
       start = previous.startMs;
       if (end < previous.endMs) end = previous.endMs;
+    } else if (result.isNotEmpty &&
+        joins.contains(from) &&
+        from == result.last.to) {
+      final previous = result.removeLast();
+      from = previous.from;
+      start = previous.startMs;
+      if (end <= start) end = previous.endMs;
     }
     result.add((
       from: from,

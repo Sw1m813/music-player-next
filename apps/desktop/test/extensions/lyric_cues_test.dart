@@ -91,6 +91,136 @@ void main() {
     }
   });
 
+  test('an apostrophe inside a word follows the adjacent spoken letters', () {
+    const text = 'I’m testing';
+    for (final words in const [
+      [LyricWordSpan("I'm", 100, 800), LyricWordSpan("testing", 900, 2000)],
+      [
+        LyricWordSpan('I', 100, 400),
+        LyricWordSpan('’', 2600, 2700),
+        LyricWordSpan('m', 400, 800),
+        LyricWordSpan('testing', 900, 2000),
+      ],
+    ]) {
+      expect(
+        lyricCues(
+          LyricLine(text, '', 100, null, 3000, words),
+          text: text,
+          simulate: false,
+          trackEndMs: 3000,
+        ),
+        [
+          (from: 0, to: 3, startMs: 100, endMs: 800),
+          (from: 4, to: 11, startMs: 900, endMs: 2000),
+        ],
+      );
+    }
+    final simulated = lyricCues(
+      const LyricLine(text, '', 100, null, 3000),
+      text: text,
+      simulate: true,
+      trackEndMs: 3000,
+    );
+    expect(simulated.map((c) => text.substring(c.from, c.to)), [
+      'I’m',
+      'testing',
+    ]);
+  });
+
+  testWidgets('glow only follows sung ink, including overhanging glyphs', (
+    t,
+  ) async {
+    final font = FontLoader('LyricTestWide')
+      ..addFont(
+        Future.value(
+          ByteData.sublistView(
+            File('assets/fonts/ArchivoExpanded-900.ttf').readAsBytesSync(),
+          ),
+        ),
+      );
+    await font.load();
+    final app = _Player();
+    addTearDown(app.dispose);
+    const text = 'I’m testing one';
+    const line = LyricLine(text, '', 1000, null, 4000, [
+      LyricWordSpan('I’m', 1000, 1800),
+      LyricWordSpan('testing', 1900, 2600),
+      LyricWordSpan('one', 3000, 4000),
+    ]);
+    Future<({int peak, int ink})> sample(
+      double seconds,
+      bool glow, {
+      double width = 460,
+    }) async {
+      app.position = seconds;
+      final key = GlobalKey();
+      await t.pumpWidget(
+        AppScope(
+          state: app,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: RepaintBoundary(
+                key: key,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: SizedBox(
+                    width: width,
+                    child: KaraokeLyricText(
+                      line: line,
+                      text: text,
+                      style: TextStyle(
+                        fontFamily: 'LyricTestWide',
+                        fontWeight: FontWeight.w900,
+                        fontSize: 40,
+                        height: 1.1,
+                        shadows: glow
+                            ? const [
+                                Shadow(
+                                  color: Color(0xaaffc0e0),
+                                  blurRadius: 18,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      activeColor: const Color(0xffffffff),
+                      inactiveColor: const Color(0x6bffffff),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = boundary.toImageSync(pixelRatio: 2);
+      final data = (await t.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
+      image.dispose();
+      var peak = 0;
+      var ink = 0;
+      for (var i = 3; i < data.lengthInBytes; i += 4) {
+        final alpha = data.getUint8(i);
+        if (alpha > peak) peak = alpha;
+        if (alpha > 0) ink++;
+      }
+      return (peak: peak, ink: ink);
+    }
+
+    final pending = await sample(0.5, false);
+    expect(pending.peak, inInclusiveRange(106, 108));
+    expect(await sample(0.5, true), pending);
+    final wrapped = await sample(0.5, false, width: 200);
+    expect(wrapped.peak, pending.peak);
+    expect(await sample(0.5, true, width: 200), wrapped);
+    final lit = await sample(2.8, false);
+    expect(lit.peak, 255);
+    expect((await sample(2.8, true)).ink, greaterThan(lit.ink));
+  });
+
   test(
     'translation, unmatched metadata, untimed text and simulation toggles',
     () {

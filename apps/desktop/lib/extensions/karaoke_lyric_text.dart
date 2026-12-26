@@ -145,7 +145,12 @@ class _KaraokeLyricTextState extends State<KaraokeLyricText> {
       textAlign: widget.textAlign,
       maxLines: widget.maxLines,
       overflow: widget.overflow,
-      style: widget.style.copyWith(color: widget.activeColor),
+      style: widget.style.copyWith(
+        color: widget.activeColor,
+        // A paragraph shadow also paints behind pending words. Mask the
+        // sung glyphs before blurring them in the timed renderer instead.
+        shadows: _cues.isEmpty ? widget.style.shadows : const [],
+      ),
     );
     if (_cues.isEmpty) return text;
     return RepaintBoundary(
@@ -154,6 +159,7 @@ class _KaraokeLyricTextState extends State<KaraokeLyricText> {
         cues: _cues,
         active: widget.activeColor,
         inactive: widget.inactiveColor,
+        shadows: widget.style.shadows ?? const [],
         reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
         child: text,
       ),
@@ -167,6 +173,7 @@ class _Sweep extends SingleChildRenderObjectWidget {
     required this.cues,
     required this.active,
     required this.inactive,
+    required this.shadows,
     required this.reduceMotion,
     required super.child,
   });
@@ -175,6 +182,7 @@ class _Sweep extends SingleChildRenderObjectWidget {
   final List<LyricCue> cues;
   final Color active;
   final Color inactive;
+  final List<Shadow> shadows;
   final bool reduceMotion;
 
   @override
@@ -186,7 +194,27 @@ class _Sweep extends SingleChildRenderObjectWidget {
   }
 }
 
-typedef _Fragment = ({Rect bounds, bool rtl, double start, double end});
+typedef _Fragment = ({
+  Rect bounds,
+  Rect mask,
+  bool rtl,
+  double start,
+  double end,
+});
+
+double _edge(_Fragment f, double fraction) {
+  final feather = math.min(f.bounds.width * .42, f.bounds.height * .32);
+  final delta = (f.bounds.width + 2 * feather) * fraction - feather;
+  return f.rtl ? f.bounds.right - delta : f.bounds.left + delta;
+}
+
+Rect _litRect(_Fragment f, double x) {
+  final r = f.mask;
+  final cut = x.clamp(r.left, r.right);
+  return f.rtl
+      ? Rect.fromLTRB(cut, r.top, r.right, r.bottom)
+      : Rect.fromLTRB(r.left, r.top, cut, r.bottom);
+}
 
 /// Clip the already shaped text, so a word spanning a line break lights up
 /// in reading order and an "i" does not consume as much space as a "W".
@@ -226,10 +254,31 @@ class _RenderSweep extends RenderProxyBox {
   List<_Fragment> _measure(RenderParagraph paragraph) {
     final result = <_Fragment>[];
     for (final cue in _config.cues) {
-      final boxes = paragraph.getBoxesForSelection(
+      final runs = paragraph.getBoxesForSelection(
         TextSelection(baseOffset: cue.from, extentOffset: cue.to),
         boxHeightStyle: ui.BoxHeightStyle.max,
       );
+      // Font fallback can split a single word into multiple boxes. Only
+      // wrap and bidi boundaries should restart the sweep.
+      final boxes = <ui.TextBox>[];
+      for (final run in runs) {
+        final last = boxes.lastOrNull;
+        if (last != null &&
+            last.direction == run.direction &&
+            last.top == run.top &&
+            last.bottom == run.bottom &&
+            (last.end - run.start).abs() < 0.1) {
+          boxes[boxes.length - 1] = ui.TextBox.fromLTRBD(
+            math.min(last.left, run.left),
+            run.top,
+            math.max(last.right, run.right),
+            run.bottom,
+            run.direction,
+          );
+        } else {
+          boxes.add(run);
+        }
+      }
       final width = boxes.fold(0.0, (v, b) => v + b.right - b.left);
       if (width <= 0) continue;
       final msPerPixel = (cue.endMs - cue.startMs) / width;
@@ -240,6 +289,7 @@ class _RenderSweep extends RenderProxyBox {
         final end = start + bounds.width * msPerPixel;
         result.add((
           bounds: bounds,
+          mask: bounds,
           rtl: box.direction == TextDirection.rtl,
           start: start,
           end: end,
@@ -247,7 +297,77 @@ class _RenderSweep extends RenderProxyBox {
         start = end;
       }
     }
+    // Selection boxes measure advance, not ink. Let descenders and side
+    // bearings reach into empty space, stopping halfway to adjacent words.
+    // Keep the original bounds for timing and gradient geometry.
+    result.sort((a, b) {
+      final row = a.bounds.top.compareTo(b.bounds.top);
+      return row == 0 ? a.bounds.left.compareTo(b.bounds.left) : row;
+    });
+    for (var i = 0; i < result.length; i++) {
+      final f = result[i];
+      final b = f.bounds;
+      final before = i == 0 ? null : result[i - 1].bounds;
+      final after = i + 1 == result.length ? null : result[i + 1].bounds;
+      final bleed = b.height * .18;
+      final left = before?.top == b.top
+          ? ((b.left - before!.right) / 2).clamp(0.0, bleed)
+          : bleed;
+      final right = after?.top == b.top
+          ? ((after!.left - b.right) / 2).clamp(0.0, bleed)
+          : bleed;
+      // Round a shared wrap boundary down the page by one logical pixel.
+      // Archivo's g extends below its measured line even at 1x. Moving both
+      // edges together keeps adjacent masks disjoint during the word lift.
+      final mask = Rect.fromLTRB(
+        b.left - left,
+        b.top == result.first.bounds.top ? b.top - bleed : b.top + 1,
+        b.right + right,
+        b.top == result.last.bounds.top ? b.bottom + bleed : b.bottom + 1,
+      );
+      result[i] = (
+        bounds: b,
+        mask: mask,
+        rtl: f.rtl,
+        start: f.start,
+        end: f.end,
+      );
+    }
     return result;
+  }
+
+  void _paintShadows(
+    PaintingContext context,
+    List<_Fragment> fragments,
+    int now,
+  ) {
+    final lit = Path();
+    for (final f in fragments) {
+      if (now <= f.start) continue;
+      lit.addRect(
+        now >= f.end
+            ? f.mask
+            : _litRect(f, _edge(f, (now - f.start) / (f.end - f.start))),
+      );
+    }
+    final bounds = lit.getBounds();
+    if (bounds.isEmpty) return;
+    final canvas = context.canvas;
+    for (final shadow in _config.shadows) {
+      final sigma = shadow.blurSigma;
+      canvas.save();
+      canvas.translate(shadow.offset.dx, shadow.offset.dy);
+      canvas.saveLayer(
+        bounds.inflate(3 * sigma),
+        Paint()
+          ..colorFilter = ColorFilter.mode(shadow.color, BlendMode.srcIn)
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+      );
+      canvas.clipPath(lit, doAntiAlias: false);
+      super.paint(context, Offset.zero);
+      canvas.restore();
+      canvas.restore();
+    }
   }
 
   @override
@@ -259,23 +379,35 @@ class _RenderSweep extends RenderProxyBox {
     }
     final fragments = _fragments ??= _measure(paragraph);
     final now = _config.time.value;
-    final pending = Path();
+    final canvas = context.canvas;
+    if (_config.shadows.isNotEmpty) {
+      canvas.save();
+      canvas.translate(offset.dx, offset.dy);
+      _paintShadows(context, fragments, now);
+      canvas.restore();
+    }
+    // Ink outside a measured selection must never light up in advance.
+    // Dim the whole paragraph except for the completed word masks.
+    final layer = (Offset.zero & size).inflate(24);
+    final pending = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(layer);
+    var complete = true;
     final singing = <_Fragment>[];
     for (final f in fragments) {
-      if (now <= f.start) {
-        pending.addRect(f.bounds);
-      } else if (now < f.end) {
-        singing.add(f);
+      if (now >= f.end) {
+        pending.addRect(f.mask);
+      } else {
+        complete = false;
+        if (now > f.start) singing.add(f);
       }
     }
-    if (singing.isEmpty && pending.getBounds().isEmpty) {
+    if (complete) {
       super.paint(context, offset);
       return;
     }
-    final canvas = context.canvas;
     canvas.save();
     canvas.translate(offset.dx, offset.dy);
-    final layer = (Offset.zero & size).inflate(24);
     canvas.saveLayer(layer, Paint());
     super.paint(context, Offset.zero);
     canvas.drawPath(
@@ -287,7 +419,7 @@ class _RenderSweep extends RenderProxyBox {
     );
     for (final f in singing) {
       canvas.drawRect(
-        f.bounds,
+        f.mask,
         Paint()
           ..isAntiAlias = false
           ..blendMode = BlendMode.clear,
@@ -309,8 +441,7 @@ class _RenderSweep extends RenderProxyBox {
         ? 0.0
         : math.sin(math.pi * fraction) * (duration / 650).clamp(0.25, 1.0);
     final feather = math.min(rect.width * .42, rect.height * .32);
-    final edge = (rect.width + 2 * feather) * fraction - feather;
-    final x = f.rtl ? rect.right - edge : rect.left + edge;
+    final x = _edge(f, fraction);
     final dx = f.rtl ? -feather : feather;
     final bright = Color.lerp(
       _config.active,
@@ -332,28 +463,15 @@ class _RenderSweep extends RenderProxyBox {
           ..color = Color.fromRGBO(255, 255, 255, .46 * pulse),
       );
       // Keep the halo behind the moving edge, especially on held vowels.
-      final lit = f.rtl
-          ? Rect.fromLTRB(
-              x.clamp(rect.left, rect.right),
-              rect.top,
-              rect.right,
-              rect.bottom,
-            )
-          : Rect.fromLTRB(
-              rect.left,
-              rect.top,
-              x.clamp(rect.left, rect.right),
-              rect.bottom,
-            );
-      canvas.clipRect(lit, doAntiAlias: false);
+      canvas.clipRect(_litRect(f, x), doAntiAlias: false);
       super.paint(context, Offset.zero);
       canvas.restore();
     }
-    canvas.clipRect(rect, doAntiAlias: false);
-    canvas.saveLayer(rect, Paint());
+    canvas.clipRect(f.mask, doAntiAlias: false);
+    canvas.saveLayer(f.mask, Paint());
     super.paint(context, Offset.zero);
     canvas.drawRect(
-      rect,
+      f.mask,
       Paint()
         ..shader = gradient
         ..blendMode = BlendMode.srcIn,
