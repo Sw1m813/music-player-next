@@ -542,6 +542,47 @@ class AppLocalizationsId extends AppLocalizations {
   String get updaterCheckFailed => 'Gagal memeriksa pembaruan';
 
   @override
+  String get updaterInstall => 'Unduh dan instal';
+
+  @override
+  String get updaterRestart => 'Perbarui dan mulai ulang';
+
+  @override
+  String get updaterSkip => 'Lewati versi ini';
+
+  @override
+  String get updaterNoPackage => 'Belum ada paket baru untuk perangkat ini.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Mengunduh $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Menginstal…';
+
+  @override
+  String get updaterOpened => 'Konfirmasikan di penginstal sistem.';
+
+  @override
+  String get updaterDownloadFailed => 'Unduhan gagal. Coba lagi.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Verifikasi paket gagal. Pembaruan dihentikan.';
+
+  @override
+  String get updaterInstallFailed => 'Instalasi gagal. Coba lagi.';
+
+  @override
+  String get updaterNotWritable =>
+      'Pindahkan aplikasi ke folder yang dapat ditulisi dan coba lagi.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Izinkan Sonara menginstal aplikasi di pengaturan sistem.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Bersihkan cache $size?';
   }

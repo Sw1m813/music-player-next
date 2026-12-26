@@ -15,11 +15,25 @@
    git push origin main v3.0.1
    ```
 
-4. GitHub Actions 的 Release 工作流会为 macOS（Apple Silicon arm64、Intel x64）、Windows（x64、arm64）和 Linux（x64、arm64）构建安装包，创建一个**草稿** Release。下载装一下确认没问题，然后在 GitHub 上点 **Publish release**。发布并设为最新版本后，启用了 Sparkle / WinSparkle 的应用才能从 `releases/latest/download/appcast-*.xml` 收到更新；其他构建在 设置 → 关于 里提示新版本。Apple Silicon 保留 `appcast-macos.xml`，Intel 使用 `appcast-macos-x64.xml`。Windows x64 为了兼容已安装的应用保留 `appcast-windows.xml`，Windows arm64 使用 `appcast-windows-arm64.xml`；每个更新源都指向对应架构的安装包。
+4. 从对应提交的 CI 构建产物中选取经过验证的安装包，补齐正式签名，按下表命名并上传到 `Sw1m813/Sonara` 对应的 GitHub Release。先验证安装，再发布正式版。推送 main 只会触发 CI，不会自动发布。
 
    官网下载页会读取 GitHub 最新正式版的安装包，不用为每次发版重新部署网站。
 
    Release 里的 `latest.yml`、`latest-mac.yml`、`latest-linux.yml` 是给 0.4.x 旧版（Electron）看的：旧版检查到它们就弹窗提示去 Releases 页下载新版，别删。旧版代码在 `1.x` 分支；如果在那里发版，记得取消「Set as latest release」，不然 3.x 的自动更新会读错 Release。
+
+## 在线更新
+
+默认客户端根据 `appVersion` 匹配更高的正式版标签 `vX.Y.Z`。草稿和预发布版不会触发更新。若最新版本没有对应包，客户端会继续查找其他较新的匹配版本。替换同一版本的附件不会触发升级。
+
+| 平台 | 附件名 | 发布要求 |
+| --- | --- | --- |
+| macOS | `Sonara-X.Y.Z-macos-{arm64,x64}.dmg` | 卷根目录为 `Sonara.app`，版本与标签一致，标识为 `com.sw1m813.sonara`，通过代码签名检查。使用 Developer ID 的旧版要求同一开发团队签名。 |
+| Windows 安装版 | `Sonara-X.Y.Z-windows-{x64,arm64}-setup.exe` | 用 `scripts/build-windows.ps1 -Arch x64 -WithSetup` 或相应 ARM64 命令生成，沿用同一 Inno Setup AppId。 |
+| Windows 便携版 | `Sonara-X.Y.Z-windows-{arm64,x64}-portable.zip` | 根目录包含 `Sonara.exe`、`SonaraUpdater.exe`、原生 DLL 和 `data`。 |
+| Linux | `Sonara-X.Y.Z-linux-{x64,arm64}.tar.gz` | 从编译出的 bundle 目录打包，包含 `sonara`、`lib` 和 `data`。归档中不要包含链接。 |
+| Android | `Sonara-X.Y.Z-android-arm64.apk` | 用原发布密钥签名，保持应用 ID 不变，递增 versionCode，versionName 与标签一致。不要用临时调试签名替代正式签名。 |
+
+每个附件选择一个架构名。上传签名后的最终包，保留 GitHub 的 SHA-256 摘要。没有摘要的附件需要同时上传同名 `.sha256` 文件，内容为单行校验值及可选文件名。摘要用于校验下载完整性，发布权限和签名密钥仍需妥善保护。
 
 ## 撰写发布说明
 
@@ -92,7 +106,7 @@ openssl dsaparam -genkey 2048 -out dsa_priv.pem  # 文件内容 → WINDOWS_DSA_
 openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-配好之后，正式版会带上 `--dart-define=YPM_SPARKLE=true`，macOS 和 Windows 上由 Sparkle / WinSparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
+发布已签名 appcast 的构建可显式设置 `--dart-define=YPM_SPARKLE=true`，在 macOS 和 Windows 上由 Sparkle 或 WinSparkle 检查更新。默认构建使用上述 GitHub Release 更新流程。
 
 ### WinGet 提交（winget-pkgs）
 
@@ -145,7 +159,7 @@ Linux 构建需要：`clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2
 
 macOS 两种架构分别构建，不生成通用包。脚本可以透传 Flutter 构建参数，例如 `scripts/build-macos.sh x64 --build-name 3.0.1 --build-number 30001`。它会检查主程序仅包含指定架构，内置原生库也支持该架构，然后把应用复制到独立目录。直接运行 `flutter build macos --release` 时默认只构建当前 Mac 的架构。
 
-Release 工作流分别生成 Apple Silicon 的 `-macos.dmg` / `-macos.zip` 和 Intel 的 `-macos-x64.dmg` / `-macos-x64.zip`。两者分别读取 `appcast-macos.xml` 和 `appcast-macos-x64.xml`，不会互相下载对方的更新包。CI 在对应架构的运行器上验证构建。
+发布可选的 Sparkle 更新源时，Apple Silicon 使用 `appcast-macos.xml`，Intel 使用 `appcast-macos-x64.xml`，分别指向对应架构的签名包。
 
 Windows x64 和 arm64 也分别在不同架构的运行器上原生构建。Release 资产包括 `YesPlayMusic-<版本>-windows-x64-setup.exe`、`YesPlayMusic-<版本>-windows-x64-portable.zip`、`YesPlayMusic-<版本>-windows-arm64-setup.exe` 和 `YesPlayMusic-<版本>-windows-arm64-portable.zip`。在上游 pub.dev 版本包含 ARM64 支持前，Windows arm64 暂时依赖 `pubspec.yaml` 里的 `media_kit_libs_windows_audio` Git override。Windows arm64 上不要下载仅支持 x64 的 Flutter SDK 压缩包，请参照 CI 克隆 Flutter 的发布标签。
 

@@ -540,6 +540,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updaterCheckFailed => 'Не удалось проверить обновления';
 
   @override
+  String get updaterInstall => 'Скачать и установить';
+
+  @override
+  String get updaterRestart => 'Обновить и перезапустить';
+
+  @override
+  String get updaterSkip => 'Пропустить эту версию';
+
+  @override
+  String get updaterNoPackage => 'Для этого устройства пока нет нового пакета.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Загрузка $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Установка…';
+
+  @override
+  String get updaterOpened => 'Подтвердите установку в системном окне.';
+
+  @override
+  String get updaterDownloadFailed => 'Не удалось скачать. Повторите попытку.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Проверка пакета не удалась. Обновление остановлено.';
+
+  @override
+  String get updaterInstallFailed =>
+      'Не удалось установить. Повторите попытку.';
+
+  @override
+  String get updaterNotWritable =>
+      'Переместите приложение в папку с правом записи и повторите попытку.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Разрешите Sonara устанавливать приложения в настройках системы.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Очистить $size кэша?';
   }

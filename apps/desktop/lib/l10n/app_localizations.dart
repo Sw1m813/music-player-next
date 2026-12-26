@@ -1159,6 +1159,78 @@ abstract class AppLocalizations {
   /// **'检查更新失败'**
   String get updaterCheckFailed;
 
+  /// Button to download and start the system installer
+  ///
+  /// In zh, this message translates to:
+  /// **'下载并安装'**
+  String get updaterInstall;
+
+  /// Button to update the current installation and restart Sonara
+  ///
+  /// In zh, this message translates to:
+  /// **'更新并重启'**
+  String get updaterRestart;
+
+  /// Button to skip automatic reminders for this release
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过此版本'**
+  String get updaterSkip;
+
+  /// A newer release exists but no package matches this system and CPU
+  ///
+  /// In zh, this message translates to:
+  /// **'新版本暂无适用于此设备的安装包'**
+  String get updaterNoPackage;
+
+  /// Progress while downloading a verified application update
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载 {progress}'**
+  String updaterDownloading(String progress);
+
+  /// Installing or handing off to the system installer
+  ///
+  /// In zh, this message translates to:
+  /// **'正在安装…'**
+  String get updaterInstalling;
+
+  /// The system installer was opened, completion is not yet known
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统安装器中确认'**
+  String get updaterOpened;
+
+  /// Downloading the application update failed
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败，请重试'**
+  String get updaterDownloadFailed;
+
+  /// The package failed verification and was not installed
+  ///
+  /// In zh, this message translates to:
+  /// **'安装包校验失败，已停止更新'**
+  String get updaterIntegrityFailed;
+
+  /// Installation or installer launch failed
+  ///
+  /// In zh, this message translates to:
+  /// **'安装失败，请重试'**
+  String get updaterInstallFailed;
+
+  /// Application cannot be replaced in this location
+  ///
+  /// In zh, this message translates to:
+  /// **'当前位置无法更新，请将应用移到可写的文件夹后重试'**
+  String get updaterNotWritable;
+
+  /// Android needs permission to install packages from this app
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统设置中允许 Sonara 安装应用'**
+  String get updaterPermissionRequired;
+
   /// No description provided for @storageClearTitle.
   ///
   /// In zh, this message translates to:

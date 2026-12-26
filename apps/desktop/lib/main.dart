@@ -181,7 +181,7 @@ class _SonaraState extends State<Sonara> {
     state.loadPlugins();
     state.startMcpIfEnabled();
     state.initExtensions();
-    Updater.instance.start();
+    Updater.instance.start(savePlayback: state.flushPlayerState);
     Analytics.instance.start(snapshot: state.analyticsSnapshot);
   }
 

@@ -15,11 +15,25 @@ English | [简体中文](releasing.zh-CN.md)
    git push origin main v3.0.1
    ```
 
-4. The GitHub Actions Release workflow builds packages for macOS (Apple Silicon arm64 and Intel x64), Windows (x64 and arm64) and Linux (x64 and arm64), then creates a **draft** release. Download and install the packages to check them, then click **Publish release**. Once published and marked latest, apps built with Sparkle or WinSparkle get updates from `releases/latest/download/appcast-*.xml`; other builds show new versions in Settings → About. Apple Silicon keeps `appcast-macos.xml`; Intel uses `appcast-macos-x64.xml`. Windows x64 keeps `appcast-windows.xml` for compatibility with installed apps; Windows arm64 uses `appcast-windows-arm64.xml`. Each feed points to the package for its own architecture.
+4. Choose verified packages built from the intended commit. Apply the production signatures, name the files as below and attach them to the matching GitHub Release in `Sw1m813/Sonara`. Test installation before publishing a stable release. A push to main runs CI without publishing.
 
    The website's download page reads the assets from GitHub's latest stable release. You don't need to redeploy the site for each release.
 
    The release's `latest.yml`, `latest-mac.yml` and `latest-linux.yml` are for the old 0.4.x Electron app. When it sees them it prompts users to download the new version from Releases, so don't delete them. The old code is on the `1.x` branch. If you publish a release from that branch, clear “Set as latest release” so the 3.x updater doesn't read the wrong release.
+
+## In-app updates
+
+By default, the client compares `appVersion` against newer stable `vX.Y.Z` releases. Drafts and prereleases are ignored. If a newer release omits the current platform, an earlier compatible release can still be offered. Replacing an asset at the same version does not trigger an upgrade.
+
+| Platform | Asset name | Packaging requirements |
+| --- | --- | --- |
+| macOS | `Sonara-X.Y.Z-macos-{arm64,x64}.dmg` | Put a signed `Sonara.app` at the volume root. Keep the ID `com.sw1m813.sonara` and match the tag version. Existing Developer ID installs require the same signing team. |
+| Windows setup | `Sonara-X.Y.Z-windows-{x64,arm64}-setup.exe` | Run `scripts/build-windows.ps1 -Arch x64 -WithSetup` or the ARM64 equivalent. Keep the same Inno Setup AppId. |
+| Windows portable | `Sonara-X.Y.Z-windows-{arm64,x64}-portable.zip` | Include `Sonara.exe`, `SonaraUpdater.exe`, native DLLs and `data` at the archive root. |
+| Linux | `Sonara-X.Y.Z-linux-{x64,arm64}.tar.gz` | Archive the bundle contents including `sonara`, `lib` and `data`. Dereference all links. |
+| Android | `Sonara-X.Y.Z-android-arm64.apk` | Use the original release key and application ID, increment versionCode and match versionName to the tag. A debug-signed CI build cannot replace a production-signed app. |
+
+Use one architecture name per asset. Upload the final signed files. Each asset needs a GitHub SHA-256 digest or a matching `.sha256` sidecar with one checksum and optional file name. Hashes check transfer integrity. Protect release publishing permissions and signing keys separately.
 
 ## Writing release notes
 
@@ -92,7 +106,7 @@ openssl dsaparam -genkey 2048 -out dsa_priv.pem  # file contents → WINDOWS_DSA
 openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # file contents → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-Once configured, release builds use `--dart-define=YPM_SPARKLE=true`. Sparkle and WinSparkle check daily on macOS and Windows. Source builds and Linux builds show the newest GitHub version in Settings → About.
+Builds that publish signed appcasts can opt into Sparkle or WinSparkle with `--dart-define=YPM_SPARKLE=true`. The default builds use the GitHub Release flow above.
 
 ### WinGet submission (winget-pkgs)
 
@@ -147,7 +161,7 @@ Linux builds require: `clang cmake ninja-build pkg-config libgtk-3-dev libwebkit
 
 The macOS architectures are built separately, not as a universal package. The script forwards Flutter build arguments, for example `scripts/build-macos.sh x64 --build-name 3.0.1 --build-number 30001`. It checks that the executable contains only the requested architecture and that the bundled native libraries support it before copying the app to a separate directory. Running `flutter build macos --release` directly defaults to the current Mac's architecture.
 
-The release workflow produces `-macos.dmg` / `-macos.zip` for Apple Silicon and `-macos-x64.dmg` / `-macos-x64.zip` for Intel. Each uses its own update feed (`appcast-macos.xml` or `appcast-macos-x64.xml`), so neither downloads the other architecture's package. CI verifies each build on a runner with the matching architecture.
+For optional Sparkle feeds, point `appcast-macos.xml` at the signed Apple Silicon package and `appcast-macos-x64.xml` at the signed Intel package.
 
 Windows x64 and arm64 are also built natively on separate runners. The release assets are `YesPlayMusic-<version>-windows-x64-setup.exe`, `YesPlayMusic-<version>-windows-x64-portable.zip`, `YesPlayMusic-<version>-windows-arm64-setup.exe` and `YesPlayMusic-<version>-windows-arm64-portable.zip`. Windows arm64 currently depends on the temporary `media_kit_libs_windows_audio` Git override in `pubspec.yaml` until a pub.dev release includes ARM64 support. On Windows arm64, install Flutter by cloning its release tag rather than downloading the x64-only SDK archive, as CI does.
 

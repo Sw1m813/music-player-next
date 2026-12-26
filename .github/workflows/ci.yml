@@ -68,17 +68,32 @@ jobs:
           }
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test test/extensions test/music/images_test.dart test/version_test.dart test/pages/cache_settings_test.dart test/pages/pages_smoke_test.dart test/pages/plugin_dialog_layer_test.dart
+      - run: flutter test test/extensions test/music/images_test.dart test/version_test.dart test/pages/cache_settings_test.dart test/pages/pages_smoke_test.dart test/pages/plugin_dialog_layer_test.dart test/updater_test.dart test/pages/online_update_test.dart
       - name: Test Windows packaging checks
         run: python -m unittest discover -s test -p 'windows_bundle_test.py'
+      - name: Ensure Inno Setup is available
+        if: matrix.arch == 'x64'
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler) -and !(Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+          }
       - name: Build and verify native Windows package
-        run: ./scripts/build-windows.ps1 -Arch '${{ matrix.arch }}'
+        run: ./scripts/build-windows.ps1 -Arch '${{ matrix.arch }}' -WithSetup:('${{ matrix.arch }}' -eq 'x64')
+      - name: Exercise Windows update staging, installation and rollback
+        run: |
+          $arch = '${{ matrix.arch }}'
+          $env:SONARA_TEST_PACKAGE = (Get-Item "build/windows/packages/$arch/*-portable.zip").FullName
+          flutter test --no-pub test/portable_update_test.dart
+          if ($LASTEXITCODE -ne 0) { throw "Cannot stage the Windows update" }
+          python test/windows_portable_install.py "build/windows/$arch/runner/Release/SonaraUpdater.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-${{ matrix.arch }}-release
           if-no-files-found: error
           path: |
             apps/desktop/build/windows/packages/${{ matrix.arch }}/*.zip
+            apps/desktop/build/windows/packages/${{ matrix.arch }}/*.exe
             apps/desktop/build/windows/packages/${{ matrix.arch }}/*.sha256
             apps/desktop/build/windows/packages/${{ matrix.arch }}/*.json
 
@@ -138,8 +153,21 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test test/extensions test/music/images_test.dart test/version_test.dart test/pages/cache_settings_test.dart test/pages/pages_smoke_test.dart test/pages/plugin_dialog_layer_test.dart
+      - run: flutter test test/extensions test/music/images_test.dart test/version_test.dart test/pages/cache_settings_test.dart test/pages/pages_smoke_test.dart test/pages/plugin_dialog_layer_test.dart test/updater_test.dart test/pages/online_update_test.dart
       - run: flutter build linux --release
+      - name: Package Linux and stage the native online update
+        run: |
+          version=$(awk -F '[ +]' '/^version:/ {print $2}' pubspec.yaml)
+          name="Sonara-$version-linux-x64.tar.gz"
+          mkdir -p build/linux/packages
+          tar --dereference --hard-dereference -C build/linux/x64/release/bundle -czf "$PWD/build/linux/packages/$name" .
+          (cd build/linux/packages && sha256sum "$name" > "$name.sha256")
+          SONARA_TEST_PACKAGE="$PWD/build/linux/packages/$name" flutter test --no-pub test/portable_update_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-release
+          if-no-files-found: error
+          path: apps/desktop/build/linux/packages/*
 
   android:
     name: Android (arm64-v8a Release APK)
@@ -160,6 +188,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test test/extensions test/music/images_test.dart test/version_test.dart test/pages/cache_settings_test.dart test/pages/dock_art_settings_test.dart
+      - run: flutter test --dart-define=SONARA_TEST_PHONE=true test/updater_test.dart test/pages/online_update_test.dart
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:

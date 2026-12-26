@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('x64', 'arm64')]
-    [string]$Arch
+    [string]$Arch,
+    [switch]$WithSetup
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +47,20 @@ try {
     $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name.zip" | Set-Content "$archive.sha256" -Encoding ascii
     Write-Host "Created native $Arch portable application: $archive"
+
+    # The x64 release also ships an in-place Inno Setup installer. Keep it
+    # next to the portable archive so CI tests the exact published file names.
+    if ($WithSetup) {
+        $installer = "Sonara-$version-windows-$Arch-setup"
+        $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+        if (-not (Test-Path $compiler)) { $compiler = 'iscc' }
+        Invoke-Checked $compiler @('/Qp', "/DAppVersion=$version", "/DAppArch=$Arch",
+            "/DSourceDir=$((Resolve-Path $bundle).Path)", "/DOutputBaseFilename=$installer",
+            "/O$((Resolve-Path $packages).Path)", 'windows/packaging/installer.iss')
+        $setup = "$packages/$installer.exe"
+        $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $installer.exe" | Set-Content "$setup.sha256" -Encoding ascii
+    }
 } finally {
     Pop-Location
 }

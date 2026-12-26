@@ -56,6 +56,12 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# A small standalone helper waits for the running portable app to release its DLLs.
+add_executable(SonaraUpdater WIN32 runner/portable_update.cpp)
+target_compile_features(SonaraUpdater PRIVATE cxx_std_17)
+target_link_libraries(SonaraUpdater PRIVATE shell32)
+add_dependencies(${BINARY_NAME} SonaraUpdater)
+
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
@@ -109,7 +115,7 @@ endif()
 set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 
-install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
+install(TARGETS ${BINARY_NAME} SonaraUpdater RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"

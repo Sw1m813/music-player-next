@@ -45,7 +45,15 @@ A cross-device **Connect**, **`.ypmtheme` Theme Engine**, and **Plugin API v3.2-
   - 自动配置并卸载清理 Windows 防火墙入站规则（`profile=any`：TCP `37421`、UDP `37422`、UDP `5353`）。
 - **Android (arm64-v8a)**：`Sonara-<版本号>-android-arm64.apk`
   - 应用标识为 `com.sw1m813.sonara`，可与原版 JMusic 并存安装。
-- 建议下载后对照发布页的 `SHA256SUMS` 文件校验完整性。各平台安装包以发布页附件为准。
+- **Windows ARM64** 使用 `Sonara-<版本号>-windows-arm64-portable.zip`。首次运行前请把整个压缩包解压到可写目录。
+- **macOS** 使用 `Sonara-<版本号>-macos-arm64.dmg` 或 `Sonara-<版本号>-macos-x64.dmg`。首次使用请先把 Sonara 拖进“应用程序”。
+- 各平台以发布页附件为准。手动下载时可对照同名 `.sha256` 文件校验。
+
+### 在线更新
+
+首次安装带更新器的构建后，在**设置 → 关于**检查更新。默认启动约 30 秒后检查一次，之后每天检查。发现匹配当前系统和架构的正式版时，设置入口会显示圆点。可以关闭自动检查、跳过当前版本或取消下载。手动检查可重新查看跳过的版本。
+
+确认更新后，Sonara 从本仓库的 GitHub Releases 下载安装包，校验长度和 SHA-256。Mac 直接覆盖当前应用并重新启动，Windows 便携版与 Linux 更新当前目录，Windows 安装版与 Android 交给系统安装器确认。详见[发布包命名与签名](./apps/desktop/docs/releasing.zh-CN.md#在线更新)。
 
 ### 核心特性
 
@@ -146,7 +154,15 @@ Download the latest stable build from [GitHub Releases](https://github.com/Sw1m8
 
 - **Windows (x64)**: `Sonara-<version>-windows-x64-setup.exe` (smart in-place upgrade, automatic `profile=any` firewall rules)
 - **Android (arm64-v8a)**: `Sonara-<version>-android-arm64.apk` (`com.sw1m813.sonara`, installs alongside upstream JMusic)
-- Check the release assets for available platforms and verify downloads against the attached `SHA256SUMS` file.
+- **Windows ARM64** uses `Sonara-<version>-windows-arm64-portable.zip`. Extract the entire archive into a writable folder.
+- **macOS** uses `Sonara-<version>-macos-arm64.dmg` or `Sonara-<version>-macos-x64.dmg`. Drag Sonara to Applications before first launch.
+- Availability depends on each release. For manual downloads, verify against the matching `.sha256` file.
+
+### In-app updates
+
+Install a build with the updater once, then use **Settings → About**. By default Sonara checks about 30 seconds after launch and daily thereafter. A dot on Settings indicates a stable release for your platform and architecture. You can turn off automatic checks, skip a release or cancel a download. Checking manually shows skipped versions again.
+
+After confirmation, Sonara downloads the matching package from this repository and verifies its size and SHA-256. macOS replaces and reopens the current app. Windows portable and Linux builds update the current installation directory. The Windows setup and Android builds open the system installer for confirmation. See the [package and signing requirements](./apps/desktop/docs/releasing.md#in-app-updates).
 
 ### Highlights
 

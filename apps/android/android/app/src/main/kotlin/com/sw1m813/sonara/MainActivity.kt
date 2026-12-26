@@ -201,27 +201,12 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "installApk" -> {
-                        val path = call.arguments as? String
-                        if (path.isNullOrEmpty()) {
-                            result.success(false)
+                        val path = call.argument<String>("path")
+                        val version = call.argument<String>("version")
+                        if (path == null || version == null || pendingInstall != null) {
+                            result.success("invalid")
                         } else {
-                            try {
-                                val file = File(path)
-                                val uri = FileProvider.getUriForFile(
-                                    this,
-                                    "${applicationContext.packageName}.fileprovider",
-                                    file,
-                                )
-                                val intent = Intent(Intent.ACTION_VIEW).apply {
-                                    setDataAndType(uri, "application/vnd.android.package-archive")
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                                startActivity(intent)
-                                result.success(true)
-                            } catch (_: Exception) {
-                                result.success(false)
-                            }
+                            prepareInstall(File(path), version, result)
                         }
                     }
                     else -> result.notImplemented()
@@ -467,7 +452,73 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private var pendingInstall: Pair<File, MethodChannel.Result>? = null
+
+    // Requesting GET_SIGNATURES on newer releases returns the original signer
+    // for a valid key rotation. Android also enforces signing lineage at install.
+    @Suppress("DEPRECATION")
+    private fun validUpdate(file: File, version: String): Boolean {
+        val dir = file.canonicalFile.parentFile ?: return false
+        if (dir.parentFile != File(cacheDir, "updates").canonicalFile ||
+            !dir.name.startsWith("sonara-update-") || !file.isFile || file.extension != "apk"
+        ) return false
+        val flags = PackageManager.GET_SIGNATURES
+        val installed = packageManager.getPackageInfo(packageName, flags)
+        val candidate = packageManager.getPackageArchiveInfo(file.path, flags) ?: return false
+        val signers = installed.signatures?.toSet().orEmpty()
+        val newer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            candidate.longVersionCode > installed.longVersionCode
+        } else {
+            candidate.versionCode > installed.versionCode
+        }
+        return candidate.packageName == packageName && candidate.versionName == version &&
+            newer && signers.isNotEmpty() && candidate.signatures?.toSet() == signers
+    }
+
+    private fun prepareInstall(file: File, version: String, result: MethodChannel.Result) {
+        Thread {
+            val valid = runCatching { validUpdate(file, version) }.getOrDefault(false)
+            runOnUiThread {
+                if (!valid || isFinishing || isDestroyed) {
+                    result.success("invalid")
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    !packageManager.canRequestPackageInstalls()
+                ) {
+                    pendingInstall = file to result
+                    try {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.fromParts("package", packageName, null),
+                            )
+                        )
+                    } catch (_: Exception) {
+                        pendingInstall = null
+                        result.success("permission")
+                    }
+                } else {
+                    openInstaller(file, result)
+                }
+            }
+        }.start()
+    }
+
+    private fun openInstaller(file: File, result: MethodChannel.Result) {
+        try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            startActivity(Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            })
+            result.success("opened")
+        } catch (_: Exception) {
+            result.success("failed")
+        }
+    }
+
     override fun onDestroy() {
+        pendingInstall?.second?.success("failed")
+        pendingInstall = null
         stopVisualizer()
         try {
             if (multicastLock?.isHeld == true) {
@@ -484,6 +535,16 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         isActivityForeground = true
+        pendingInstall?.let { (file, result) ->
+            pendingInstall = null
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !packageManager.canRequestPackageInstalls()
+            ) {
+                result.success("permission")
+            } else {
+                openInstaller(file, result)
+            }
+        }
         val pendingResult = pendingAllFiles ?: return
         pendingAllFiles = null
         pendingResult.success(allFilesGranted())

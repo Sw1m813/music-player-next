@@ -7,7 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  archive: ^4.0.7
+  archive: ^4.7.1
   audio_metadata_reader: 1.8.1
   auto_updater: 1.0.0
   clock: ^1.1.2

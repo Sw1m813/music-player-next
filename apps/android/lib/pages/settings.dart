@@ -59,6 +59,43 @@ void openSettings(AppState app, [SettingsTab tab = SettingsTab.general]) {
 /// Opens the "Plugins" category of Settings (used by "Add music source" in the empty library).
 void openPluginSettings(AppState app) => openSettings(app, SettingsTab.plugins);
 
+/// Keep an available release discoverable after the startup toast disappears.
+Widget withUpdateBadge(Widget icon, {bool enabled = true}) {
+  if (!enabled) return icon;
+  final updater = Updater.instance;
+  return ListenableBuilder(
+    listenable: updater,
+    child: icon,
+    builder: (context, child) {
+      final match = updater.session.available;
+      if (match == null) return child!;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child!,
+          PositionedDirectional(
+            top: -2,
+            end: -3,
+            child: Semantics(
+              label: context.l10n.updaterNewVersion(match.tag),
+              child: Container(
+                key: const ValueKey('release-badge'),
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: P.ground, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
@@ -197,6 +234,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                   size: 16,
                                   color: fg,
                                 ),
+                                SettingsTab.about => withUpdateBadge(
+                                  Ico(icon, size: 16, color: fg),
+                                ),
                                 _ => Ico(icon, size: 16, color: fg),
                               },
                               const SizedBox(width: 8),
@@ -282,6 +322,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                   SettingsTab.appearance => ThemeGlyph(
                                     size: 18,
                                     color: fg,
+                                  ),
+                                  SettingsTab.about => withUpdateBadge(
+                                    Ico(icon, size: 20, color: fg),
                                   ),
                                   _ => Ico(icon, size: 20, color: fg),
                                 },
@@ -1637,6 +1680,91 @@ class _About extends StatelessWidget {
     ],
   );
 
+  Widget _updates(Updater u, AppLocalizations l) {
+    final session = u.session;
+    final update = session.available;
+    final status = u.statusText(l);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            tx(l.aboutVersion(appVersion), 15, w: w700),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Btn(
+                label: u.downloading
+                    ? l.actionCancel
+                    : u.checking
+                    ? l.aboutChecking
+                    : l.aboutCheckUpdate,
+                onTap: u.downloading
+                    ? session.cancel
+                    : session.busy
+                    ? null
+                    : u.check,
+              ),
+            ),
+          ],
+        ),
+        if (status.isNotEmpty && !u.checking) ...[
+          const SizedBox(height: 8),
+          tx(status, 13, w: w600, c: P.faint, lines: null),
+        ],
+        if (u.downloading)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: ColoredBox(
+                color: P.surface,
+                child: FractionallySizedBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: session.percent / 100,
+                  child: ColoredBox(
+                    color: accent,
+                    child: const SizedBox(height: 5),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (update != null && !session.busy) ...[
+          const SizedBox(height: 10),
+          tx(
+            '${update.name} · ${_mb(update.size)}',
+            12,
+            w: w500,
+            c: P.faint,
+            lines: null,
+          ),
+          const SizedBox(height: 12),
+          Btn(
+            key: const ValueKey('install-release'),
+            label: u.canRestart ? l.updaterRestart : l.updaterInstall,
+            kind: BtnKind.primary,
+            expand: true,
+            onTap: session.downloadAndInstall,
+          ),
+          const SizedBox(height: 8),
+          Btn(label: l.updaterSkip, expand: true, onTap: session.skip),
+        ],
+        if (u.showReleases) ...[
+          const SizedBox(height: 8),
+          Btn(
+            label: '${l.aboutOpen} · GitHub',
+            expand: true,
+            onTap: u.openDownload,
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -1647,60 +1775,16 @@ class _About extends StatelessWidget {
       child: ListenableBuilder(
         listenable: u,
         builder: (context, _) {
-          final status = u.statusText(l);
-          final progressPct = u.downloadProgress != null
-              ? '${(u.downloadProgress! * 100).round()}%'
-              : '';
           return Column(
             children: [
+              _updates(u, l),
+              _gap,
+              _rule(),
+              _gap,
               _line(
-                '${l.aboutVersion(appVersion)} · $forkReleaseTag',
-                Btn(
-                  label: u.checking ? l.aboutChecking : l.aboutCheckUpdate,
-                  size: BtnSize.m,
-                  kind: BtnKind.secondary,
-                  onTap: () => u.check(manual: true),
-                ),
-                hint: u.downloadError.isNotEmpty ? u.downloadError : status,
+                l.aboutAutoCheck,
+                Toggle(value: u.autoCheck, onChanged: u.setAutoCheck),
               ),
-              if (u.hasActionableUpdate) ...[
-                _gap,
-                _line(
-                  '发现新版本 ${u.latest}',
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (Platform.isAndroid && u.latestApkUrl != null)
-                        Btn(
-                          label: u.downloading
-                              ? '下载中 $progressPct'
-                              : '下载并安装 APK',
-                          size: BtnSize.m,
-                          kind: BtnKind.primary,
-                          onTap: () {
-                            if (!u.downloading) {
-                              u.downloadAndInstallApk();
-                            }
-                          },
-                        )
-                      else
-                        Btn(
-                          label: '前往下载',
-                          size: BtnSize.m,
-                          kind: BtnKind.primary,
-                          onTap: u.openDownload,
-                        ),
-                      Btn(
-                        label: '跳过此版本',
-                        size: BtnSize.m,
-                        kind: BtnKind.secondary,
-                        onTap: () => u.skipCurrentUpdate(),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               _gap,
               _rule(),
               _gap,

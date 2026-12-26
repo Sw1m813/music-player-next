@@ -543,6 +543,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updaterCheckFailed => 'Güncellemeler denetlenemedi';
 
   @override
+  String get updaterInstall => 'İndir ve yükle';
+
+  @override
+  String get updaterRestart => 'Güncelle ve yeniden başlat';
+
+  @override
+  String get updaterSkip => 'Bu sürümü atla';
+
+  @override
+  String get updaterNoPackage => 'Bu cihaz için henüz daha yeni bir paket yok.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'İndiriliyor $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Yükleniyor…';
+
+  @override
+  String get updaterOpened => 'Sistem yükleyicisinde onaylayın.';
+
+  @override
+  String get updaterDownloadFailed => 'İndirme başarısız oldu. Tekrar deneyin.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Paket doğrulanamadı. Güncelleme durduruldu.';
+
+  @override
+  String get updaterInstallFailed => 'Yükleme başarısız oldu. Tekrar deneyin.';
+
+  @override
+  String get updaterNotWritable =>
+      'Uygulamayı yazılabilir bir klasöre taşıyıp tekrar deneyin.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Sistem ayarlarında Sonara uygulamasına uygulama yükleme izni verin.';
+
+  @override
   String storageClearTitle(String size) {
     return '$size önbellek temizlensin mi?';
   }

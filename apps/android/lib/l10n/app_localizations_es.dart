@@ -558,6 +558,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updaterCheckFailed => 'Error al buscar actualizaciones';
 
   @override
+  String get updaterInstall => 'Descargar e instalar';
+
+  @override
+  String get updaterRestart => 'Actualizar y reiniciar';
+
+  @override
+  String get updaterSkip => 'Omitir esta versión';
+
+  @override
+  String get updaterNoPackage =>
+      'Aún no hay un paquete nuevo para este dispositivo.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Descargando $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Instalando…';
+
+  @override
+  String get updaterOpened => 'Confirma en el instalador del sistema.';
+
+  @override
+  String get updaterDownloadFailed => 'Error de descarga. Vuelve a intentarlo.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'No se pudo verificar el paquete. Actualización detenida.';
+
+  @override
+  String get updaterInstallFailed =>
+      'Error de instalación. Vuelve a intentarlo.';
+
+  @override
+  String get updaterNotWritable =>
+      'Mueve la aplicación a una carpeta con permiso de escritura e inténtalo de nuevo.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Permite que Sonara instale aplicaciones en los ajustes del sistema.';
+
+  @override
   String storageClearTitle(String size) {
     return '¿Borrar $size de caché?';
   }

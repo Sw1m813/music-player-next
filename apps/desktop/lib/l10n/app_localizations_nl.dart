@@ -543,6 +543,50 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updaterCheckFailed => 'Controleren op updates mislukt';
 
   @override
+  String get updaterInstall => 'Downloaden en installeren';
+
+  @override
+  String get updaterRestart => 'Bijwerken en herstarten';
+
+  @override
+  String get updaterSkip => 'Deze versie overslaan';
+
+  @override
+  String get updaterNoPackage =>
+      'Er is nog geen nieuwer pakket voor dit apparaat.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Downloaden $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Installeren…';
+
+  @override
+  String get updaterOpened =>
+      'Bevestig in het installatieprogramma van het systeem.';
+
+  @override
+  String get updaterDownloadFailed => 'Download mislukt. Probeer het opnieuw.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Pakketcontrole mislukt. Update gestopt.';
+
+  @override
+  String get updaterInstallFailed =>
+      'Installatie mislukt. Probeer het opnieuw.';
+
+  @override
+  String get updaterNotWritable =>
+      'Verplaats de app naar een schrijfbare map en probeer het opnieuw.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Geef Sonara in de systeeminstellingen toestemming om apps te installeren.';
+
+  @override
   String storageClearTitle(String size) {
     return '$size cache wissen?';
   }

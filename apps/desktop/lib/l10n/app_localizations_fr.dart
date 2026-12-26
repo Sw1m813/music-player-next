@@ -545,6 +545,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updaterCheckFailed => 'Échec de la vérification des mises à jour';
 
   @override
+  String get updaterInstall => 'Télécharger et installer';
+
+  @override
+  String get updaterRestart => 'Mettre à jour et redémarrer';
+
+  @override
+  String get updaterSkip => 'Ignorer cette version';
+
+  @override
+  String get updaterNoPackage =>
+      'Aucun nouveau paquet n’est disponible pour cet appareil.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Téléchargement $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Installation…';
+
+  @override
+  String get updaterOpened =>
+      'Confirmez dans le programme d’installation du système.';
+
+  @override
+  String get updaterDownloadFailed => 'Échec du téléchargement. Réessayez.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Échec de la vérification du paquet. Mise à jour interrompue.';
+
+  @override
+  String get updaterInstallFailed => 'Échec de l’installation. Réessayez.';
+
+  @override
+  String get updaterNotWritable =>
+      'Déplacez l’application dans un dossier accessible en écriture et réessayez.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Autorisez Sonara à installer des applications dans les réglages système.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Effacer $size de cache ?';
   }

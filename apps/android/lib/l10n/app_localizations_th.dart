@@ -554,6 +554,47 @@ class AppLocalizationsTh extends AppLocalizations {
   String get updaterCheckFailed => 'ตรวจหาอัปเดตไม่สำเร็จ';
 
   @override
+  String get updaterInstall => 'ดาวน์โหลดและติดตั้ง';
+
+  @override
+  String get updaterRestart => 'อัปเดตและเริ่มใหม่';
+
+  @override
+  String get updaterSkip => 'ข้ามเวอร์ชันนี้';
+
+  @override
+  String get updaterNoPackage => 'ยังไม่มีแพ็กเกจใหม่สำหรับอุปกรณ์นี้';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'กำลังดาวน์โหลด $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'กำลังติดตั้ง…';
+
+  @override
+  String get updaterOpened => 'ยืนยันในตัวติดตั้งของระบบ';
+
+  @override
+  String get updaterDownloadFailed => 'ดาวน์โหลดไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'การตรวจสอบแพ็กเกจล้มเหลว หยุดการอัปเดตแล้ว';
+
+  @override
+  String get updaterInstallFailed => 'ติดตั้งไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get updaterNotWritable =>
+      'ย้ายแอปไปยังโฟลเดอร์ที่เขียนได้แล้วลองอีกครั้ง';
+
+  @override
+  String get updaterPermissionRequired =>
+      'อนุญาตให้ Sonara ติดตั้งแอปในการตั้งค่าระบบ';
+
+  @override
   String storageClearTitle(String size) {
     return 'ล้างแคช $size หรือไม่?';
   }

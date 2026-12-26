@@ -554,6 +554,50 @@ class AppLocalizationsPl extends AppLocalizations {
   String get updaterCheckFailed => 'Nie udało się sprawdzić aktualizacji';
 
   @override
+  String get updaterInstall => 'Pobierz i zainstaluj';
+
+  @override
+  String get updaterRestart => 'Zaktualizuj i uruchom ponownie';
+
+  @override
+  String get updaterSkip => 'Pomiń tę wersję';
+
+  @override
+  String get updaterNoPackage =>
+      'Nie ma jeszcze nowszego pakietu dla tego urządzenia.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Pobieranie $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Instalowanie…';
+
+  @override
+  String get updaterOpened => 'Potwierdź w instalatorze systemowym.';
+
+  @override
+  String get updaterDownloadFailed =>
+      'Pobieranie nie powiodło się. Spróbuj ponownie.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Weryfikacja pakietu nie powiodła się. Aktualizacja zatrzymana.';
+
+  @override
+  String get updaterInstallFailed =>
+      'Instalacja nie powiodła się. Spróbuj ponownie.';
+
+  @override
+  String get updaterNotWritable =>
+      'Przenieś aplikację do folderu z prawem zapisu i spróbuj ponownie.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'W ustawieniach systemu zezwól aplikacji Sonara na instalowanie aplikacji.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Wyczyścić $size pamięci podręcznej?';
   }

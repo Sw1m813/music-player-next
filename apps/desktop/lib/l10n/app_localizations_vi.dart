@@ -542,6 +542,47 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updaterCheckFailed => 'Kiểm tra cập nhật thất bại';
 
   @override
+  String get updaterInstall => 'Tải xuống và cài đặt';
+
+  @override
+  String get updaterRestart => 'Cập nhật và khởi động lại';
+
+  @override
+  String get updaterSkip => 'Bỏ qua phiên bản này';
+
+  @override
+  String get updaterNoPackage => 'Chưa có gói mới hơn cho thiết bị này.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Đang tải $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Đang cài đặt…';
+
+  @override
+  String get updaterOpened => 'Xác nhận trong trình cài đặt của hệ thống.';
+
+  @override
+  String get updaterDownloadFailed => 'Tải xuống thất bại. Hãy thử lại.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Xác minh gói thất bại. Đã dừng cập nhật.';
+
+  @override
+  String get updaterInstallFailed => 'Cài đặt thất bại. Hãy thử lại.';
+
+  @override
+  String get updaterNotWritable =>
+      'Di chuyển ứng dụng vào thư mục có quyền ghi và thử lại.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Cho phép Sonara cài đặt ứng dụng trong phần cài đặt hệ thống.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Xóa $size bộ nhớ đệm?';
   }

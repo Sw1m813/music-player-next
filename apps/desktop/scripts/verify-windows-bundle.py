@@ -7,7 +7,7 @@ import struct
 from pathlib import Path
 
 MACHINES = {"x64": 0x8664, "arm64": 0xAA64}
-REQUIRED = {"sonara.exe", "flutter_windows.dll", "libmpv-2.dll", "winsparkle.dll", "ypm_qjs.dll"}
+REQUIRED = {"sonara.exe", "sonaraupdater.exe", "flutter_windows.dll", "libmpv-2.dll", "winsparkle.dll", "ypm_qjs.dll"}
 
 
 def pe_machine(path: Path) -> int:

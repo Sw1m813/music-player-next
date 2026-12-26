@@ -1198,10 +1198,13 @@ class _NavBtn extends StatelessWidget {
                       ? glass(P.surface)
                       : glass(P.surface).withValues(alpha: 0)),
           ),
-          child: Ico(
-            icon,
-            size: 24,
-            color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
+          child: withUpdateBadge(
+            Ico(
+              icon,
+              size: 24,
+              color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
+            ),
+            enabled: icon == 'gear',
           ),
         ),
       ),

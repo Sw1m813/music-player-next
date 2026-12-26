@@ -537,6 +537,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updaterCheckFailed => 'アップデートの確認に失敗しました';
 
   @override
+  String get updaterInstall => 'ダウンロードしてインストール';
+
+  @override
+  String get updaterRestart => '更新して再起動';
+
+  @override
+  String get updaterSkip => 'このバージョンをスキップ';
+
+  @override
+  String get updaterNoPackage => 'このデバイスに対応する新しいパッケージはまだありません。';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'ダウンロード中 $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'インストール中…';
+
+  @override
+  String get updaterOpened => 'システムのインストーラで確認してください。';
+
+  @override
+  String get updaterDownloadFailed => 'ダウンロードに失敗しました。再試行してください。';
+
+  @override
+  String get updaterIntegrityFailed => 'パッケージの検証に失敗したため、更新を中止しました。';
+
+  @override
+  String get updaterInstallFailed => 'インストールに失敗しました。再試行してください。';
+
+  @override
+  String get updaterNotWritable => '書き込み可能なフォルダにアプリを移動して再試行してください。';
+
+  @override
+  String get updaterPermissionRequired =>
+      'システム設定で Sonara によるアプリのインストールを許可してください。';
+
+  @override
   String storageClearTitle(String size) {
     return '$size のキャッシュを消去しますか？';
   }

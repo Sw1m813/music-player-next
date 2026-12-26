@@ -9,6 +9,7 @@ import 'package:sonara/music/source.dart';
 import 'package:sonara/plugin/plugin_source.dart';
 import 'package:sonara/state.dart';
 import 'package:sonara/updater.dart';
+import 'package:sonara/version.dart' show appVersion;
 import 'package:ypm_extensions_core/ypm_extensions_core.dart';
 
 class _LyricsProvider extends Source {
@@ -257,7 +258,7 @@ void main() {
     try {
       expect(app.themeMode, 'dark');
       expect(app.isDark, isTrue);
-      expect(forkReleaseTag, 'v1.7.3');
+      expect(forkReleaseTag, 'v$appVersion');
     } finally {
       app.dispose();
     }

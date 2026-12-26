@@ -555,6 +555,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updaterCheckFailed => 'Failed to check for updates';
 
   @override
+  String get updaterInstall => 'Download and install';
+
+  @override
+  String get updaterRestart => 'Update and restart';
+
+  @override
+  String get updaterSkip => 'Skip this version';
+
+  @override
+  String get updaterNoPackage =>
+      'No newer package is available for this device yet.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Downloading $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Installing…';
+
+  @override
+  String get updaterOpened => 'Confirm in the system installer.';
+
+  @override
+  String get updaterDownloadFailed => 'Download failed. Try again.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Package verification failed. Update stopped.';
+
+  @override
+  String get updaterInstallFailed => 'Installation failed. Try again.';
+
+  @override
+  String get updaterNotWritable =>
+      'Move the app to a writable folder and try again.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Allow Sonara to install apps in system settings.';
+
+  @override
   String storageClearTitle(String size) {
     return 'Clear $size of cache?';
   }

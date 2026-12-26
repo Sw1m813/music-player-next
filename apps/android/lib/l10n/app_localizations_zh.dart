@@ -551,6 +551,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterCheckFailed => '检查更新失败';
 
   @override
+  String get updaterInstall => '下载并安装';
+
+  @override
+  String get updaterRestart => '更新并重启';
+
+  @override
+  String get updaterSkip => '跳过此版本';
+
+  @override
+  String get updaterNoPackage => '新版本暂无适用于此设备的安装包';
+
+  @override
+  String updaterDownloading(String progress) {
+    return '正在下载 $progress';
+  }
+
+  @override
+  String get updaterInstalling => '正在安装…';
+
+  @override
+  String get updaterOpened => '请在系统安装器中确认';
+
+  @override
+  String get updaterDownloadFailed => '下载失败，请重试';
+
+  @override
+  String get updaterIntegrityFailed => '安装包校验失败，已停止更新';
+
+  @override
+  String get updaterInstallFailed => '安装失败，请重试';
+
+  @override
+  String get updaterNotWritable => '当前位置无法更新，请将应用移到可写的文件夹后重试';
+
+  @override
+  String get updaterPermissionRequired => '请在系统设置中允许 Sonara 安装应用';
+
+  @override
   String storageClearTitle(String size) {
     return '清除 $size 缓存？';
   }
@@ -2725,6 +2763,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updaterCheckFailed => '檢查更新失敗';
+
+  @override
+  String get updaterInstall => '下載並安裝';
+
+  @override
+  String get updaterRestart => '更新並重新啟動';
+
+  @override
+  String get updaterSkip => '略過此版本';
+
+  @override
+  String get updaterNoPackage => '新版本尚未提供適用於此裝置的安裝檔';
+
+  @override
+  String updaterDownloading(String progress) {
+    return '正在下載 $progress';
+  }
+
+  @override
+  String get updaterInstalling => '正在安裝…';
+
+  @override
+  String get updaterOpened => '請在系統安裝程式中確認';
+
+  @override
+  String get updaterDownloadFailed => '下載失敗，請再試一次';
+
+  @override
+  String get updaterIntegrityFailed => '安裝檔驗證失敗，已停止更新';
+
+  @override
+  String get updaterInstallFailed => '安裝失敗，請再試一次';
+
+  @override
+  String get updaterNotWritable => '無法在目前位置更新，請將 App 移至可寫入的資料夾後再試一次';
+
+  @override
+  String get updaterPermissionRequired => '請在系統設定中允許 Sonara 安裝應用程式';
 
   @override
   String storageClearTitle(String size) {

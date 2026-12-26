@@ -552,6 +552,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updaterCheckFailed => '업데이트 확인 실패';
 
   @override
+  String get updaterInstall => '다운로드 및 설치';
+
+  @override
+  String get updaterRestart => '업데이트 후 다시 시작';
+
+  @override
+  String get updaterSkip => '이 버전 건너뛰기';
+
+  @override
+  String get updaterNoPackage => '이 기기에서 사용할 수 있는 새 패키지가 아직 없습니다.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return '다운로드 중 $progress';
+  }
+
+  @override
+  String get updaterInstalling => '설치 중…';
+
+  @override
+  String get updaterOpened => '시스템 설치 프로그램에서 확인하세요.';
+
+  @override
+  String get updaterDownloadFailed => '다운로드하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get updaterIntegrityFailed => '패키지 검증에 실패해 업데이트를 중단했습니다.';
+
+  @override
+  String get updaterInstallFailed => '설치하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get updaterNotWritable => '앱을 쓰기 가능한 폴더로 옮긴 후 다시 시도하세요.';
+
+  @override
+  String get updaterPermissionRequired => '시스템 설정에서 Sonara의 앱 설치를 허용하세요.';
+
+  @override
   String storageClearTitle(String size) {
     return '캐시 $size를 지울까요?';
   }

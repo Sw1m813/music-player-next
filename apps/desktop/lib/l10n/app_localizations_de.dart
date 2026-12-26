@@ -542,6 +542,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updaterCheckFailed => 'Update-Prüfung fehlgeschlagen';
 
   @override
+  String get updaterInstall => 'Herunterladen und installieren';
+
+  @override
+  String get updaterRestart => 'Aktualisieren und neu starten';
+
+  @override
+  String get updaterSkip => 'Diese Version überspringen';
+
+  @override
+  String get updaterNoPackage =>
+      'Für dieses Gerät ist noch kein neueres Paket verfügbar.';
+
+  @override
+  String updaterDownloading(String progress) {
+    return 'Download läuft $progress';
+  }
+
+  @override
+  String get updaterInstalling => 'Installation läuft…';
+
+  @override
+  String get updaterOpened => 'Im Systeminstallationsprogramm bestätigen.';
+
+  @override
+  String get updaterDownloadFailed =>
+      'Download fehlgeschlagen. Erneut versuchen.';
+
+  @override
+  String get updaterIntegrityFailed =>
+      'Paketprüfung fehlgeschlagen. Update abgebrochen.';
+
+  @override
+  String get updaterInstallFailed =>
+      'Installation fehlgeschlagen. Erneut versuchen.';
+
+  @override
+  String get updaterNotWritable =>
+      'Die App in einen beschreibbaren Ordner verschieben und erneut versuchen.';
+
+  @override
+  String get updaterPermissionRequired =>
+      'Sonara in den Systemeinstellungen das Installieren von Apps erlauben.';
+
+  @override
   String storageClearTitle(String size) {
     return '$size Cache leeren?';
   }

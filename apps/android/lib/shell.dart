@@ -1008,10 +1008,13 @@ class _NavBtn extends StatelessWidget {
                       ? glass(P.surface)
                       : glass(P.surface).withValues(alpha: 0)),
           ),
-          child: Ico(
-            icon,
-            size: 24,
-            color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
+          child: withUpdateBadge(
+            Ico(
+              icon,
+              size: 24,
+              color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
+            ),
+            enabled: icon == 'gear',
           ),
         ),
       ),
@@ -2171,10 +2174,13 @@ class _MobileNavBarState extends State<MobileNavBar>
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        Ico(
-                                          tab.$1,
-                                          size: 24,
-                                          color: tab.$3 ? accent : P.ink,
+                                        withUpdateBadge(
+                                          Ico(
+                                            tab.$1,
+                                            size: 24,
+                                            color: tab.$3 ? accent : P.ink,
+                                          ),
+                                          enabled: tab.$1 == 'gear',
                                         ),
                                         const SizedBox(height: 2),
                                         Padding(
@@ -2355,12 +2361,15 @@ class _MobileNavBarState extends State<MobileNavBar>
                   child: PressScale(
                     pressed: p,
                     down: 0.88,
-                    child: Ico(
-                      icon,
-                      size: 22,
-                      color: active && landed
-                          ? P.ground
-                          : (active ? P.ink : P.muted),
+                    child: withUpdateBadge(
+                      Ico(
+                        icon,
+                        size: 22,
+                        color: active && landed
+                            ? P.ground
+                            : (active ? P.ink : P.muted),
+                      ),
+                      enabled: icon == 'gear',
                     ),
                   ),
                 ),
