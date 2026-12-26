@@ -127,6 +127,42 @@ void main() {
     ]);
   });
 
+  test('missing contraction marks preserve the original spoken timings', () {
+    const text = '月  I’m here';
+    for (final words in const [
+      [
+        LyricWordSpan('月', 50, 200),
+        LyricWordSpan('Im', 500, 1400),
+        LyricWordSpan('here', 2500, 3000),
+      ],
+      [
+        LyricWordSpan('月', 50, 200),
+        LyricWordSpan('I', 500, 800),
+        LyricWordSpan('m', 950, 1400),
+        LyricWordSpan('here', 2500, 3000),
+      ],
+    ]) {
+      final line = LyricLine(text, '', 50, null, 3100, words);
+      for (final simulate in [false, true]) {
+        expect(
+          lyricCues(line, text: text, simulate: simulate, trackEndMs: 3100),
+          [
+            (from: 0, to: 1, startMs: 50, endMs: 200),
+            (from: 3, to: 6, startMs: 500, endMs: 1400),
+            (from: 7, to: 11, startMs: 2500, endMs: 3000),
+          ],
+        );
+      }
+      // An opening quotation mark or a missing letter is a different string.
+      for (final mismatch in ['月  ’Im here', '月  I’m there', '月 I’m here’']) {
+        expect(
+          lyricCues(line, text: mismatch, simulate: false, trackEndMs: 3100),
+          isEmpty,
+        );
+      }
+    }
+  });
+
   testWidgets('glow only follows sung ink, including overhanging glyphs', (
     t,
   ) async {

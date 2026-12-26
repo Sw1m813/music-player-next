@@ -88,9 +88,25 @@ List<LyricCue> _matchCues(String text, List<KaraokeWordTiming> units) {
   for (final unit in units) {
     final part = unit.text.replaceAll(_space, '');
     if (part.isEmpty) continue;
-    if (!compact.startsWith(part, cursor)) return const [];
-    var from = offsets[cursor].from;
-    cursor += part.length;
+    final first = cursor;
+    for (var i = 0; i < part.length; i++) {
+      // Some providers time "Im" or "I" + "m" but display "I’m". Absorb
+      // only a word-internal apostrophe into this cue, preserving the
+      // original UTF-16 range and all pauses between words.
+      if (joins.isNotEmpty &&
+          cursor < compact.length &&
+          compact[cursor] == "'" &&
+          part[i] != "'" &&
+          joins.contains(offsets[cursor].from)) {
+        cursor++;
+      }
+      if (cursor >= compact.length ||
+          compact.codeUnitAt(cursor) != part.codeUnitAt(i)) {
+        return const [];
+      }
+      cursor++;
+    }
+    var from = offsets[first].from;
     final to = offsets[cursor - 1].to;
     var start = unit.startMs;
     var end = unit.endMs;
