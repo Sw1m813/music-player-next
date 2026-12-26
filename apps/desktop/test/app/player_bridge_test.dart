@@ -19,6 +19,7 @@ class _Music extends Source {
   final ops = {Op.stream, Op.lyrics};
 
   Completer<m.Lyrics>? lyricsCompleter;
+  int lyricsCalls = 0;
   m.Lyrics lyricsResult = const m.Lyrics();
   var failLyrics = false;
 
@@ -28,6 +29,7 @@ class _Music extends Source {
 
   @override
   Future<m.Lyrics> lyrics(String id) {
+    lyricsCalls++;
     if (failLyrics) return Future.error(StateError('lyrics failed'));
     return lyricsCompleter?.future ?? Future.value(lyricsResult);
   }
@@ -204,6 +206,22 @@ void main() {
       _expectJsonSafe(stopped);
     },
   );
+
+  test('a pending lyrics response cannot update a disposed player', () async {
+    final request = Completer<m.Lyrics>();
+    music.lyricsCompleter = request;
+    app.playList([_track('pending-at-close')]);
+    await _until(
+      () => music.lyricsCalls > 0,
+      why: 'lyrics fetch did not start',
+    );
+    final previous = app;
+    previous.dispose();
+    app = AppState();
+    request.complete(const m.Lyrics(lrc: '[00:00.00]Test'));
+    await pumpEventQueue();
+    expect(previous.lyricLines, isEmpty);
+  });
 
   test(
     'playerLyricsSnapshot exposes loading, raw and structured lyrics',

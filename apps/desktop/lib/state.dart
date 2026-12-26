@@ -6224,6 +6224,10 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    // Cancel both the pending track debounce and any lyrics already in
+    // flight before disposing the desktop overlay and player listeners.
+    _syncGeneration++;
+    _lyricsRequests.clear();
     _scanGen++;
     _scanSrc?.cancelScan();
     _pluginGen++; // plugins being auto-restarted aren't put back
