@@ -1,7 +1,11 @@
 <p align="center">
   <img src="./apps/desktop/assets/app_icons/3.png" alt="Sonara" width="112" height="112" />
 </p>
-<h1 align="center">Sonara</h1>
+<h1 align="center">Sonora-MacOS</h1>
+
+这是 Sonara 的 macOS 开发分支。打开「设置 → 歌词与悬浮窗 → 显示悬浮歌词」即可使用桌面歌词。启用点击穿透后，右键单击 Dock 栏中的 Sonara 图标，选择「解锁拖动」。
+
+This branch tracks macOS development for Sonara. To enable desktop lyrics, open **Settings → Lyrics & Overlay → Show Desktop Lyrics**. To turn off click-through, right-click Sonara in the Dock and choose **Unlock Dragging**.
 
 > **上游原仓库 / Upstream Repositories**：基于 [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic)（`v3.1.1`，最后一个 Flutter 稳定版）与 [zhuzhengjundev/JMusic](https://github.com/zhuzhengjundev/JMusic)（`v3.1.2`）构建，原项目版权归原作者所有。  
 > Built on [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic) (`v3.1.1`, last Flutter release) and [zhuzhengjundev/JMusic](https://github.com/zhuzhengjundev/JMusic) (`v3.1.2`). All credit for the base players belongs to the original authors.

@@ -5342,6 +5342,9 @@ class AppState extends ChangeNotifier {
   /// Effective playback timestamp in ms including per-track lyric offset.
   int get effectiveLyricPositionMs => (position * 1000).round() + lyricOffsetMs;
 
+  /// Scrubbing shows the exact preview position until the slider is released.
+  bool get lyricClockRunning => playing && !_scrubbing;
+
   /// Computes karaoke fill progress `0..1` for [line] (or `-1` if plain solid highlight).
   double karaokeProgressForLine(LyricLine line) {
     if (line.start < 0 || line.start >= untimedLyricStart) return -1.0;

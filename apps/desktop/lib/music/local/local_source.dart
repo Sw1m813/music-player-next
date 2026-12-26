@@ -362,8 +362,9 @@ class LocalSource extends Source {
     return '';
   }
 
+  // A standalone track can have artwork even without an album to navigate to.
   Album _album(LocalEntry e, {bool withAlbumCover = false}) => e.album.isEmpty
-      ? const Album(id: '', name: '')
+      ? Album(id: '', name: '', imageUrl: _uri(e.cover))
       : Album(
           id: albumId(e),
           name: e.album,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -164,7 +165,7 @@ List<PaletteAction> buildCommandPaletteActions(
         run: () => lyrics.toggleLocked(),
       ),
     ],
-    if (lyrics.supported)
+    if (Platform.isWindows)
       PaletteAction(
         id: 'mini_player',
         category: s.commandPaletteCatWindow,

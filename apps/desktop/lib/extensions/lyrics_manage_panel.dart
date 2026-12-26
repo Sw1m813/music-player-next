@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Sw1m813
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ypm_extensions_core/ypm_extensions_core.dart';
@@ -86,7 +84,7 @@ class _LyricsManageBody extends StatelessWidget {
       listenable: Listenable.merge([
         app,
         app.themeEngine,
-        if (Platform.isWindows) app.desktopLyrics,
+        if (app.desktopLyrics.supported) app.desktopLyrics,
       ]),
       builder: (_, _) {
         final offsetMs = app.lyricOffsetMs;
@@ -322,7 +320,7 @@ class _LyricsManageBody extends StatelessWidget {
                 onTap: () => app.setSimulateKaraokeLrc(!app.simulateKaraokeLrc),
               ),
 
-              if (Platform.isWindows) ...[
+              if (app.desktopLyrics.supported) ...[
                 const SizedBox(height: 18),
                 _sectionLabel(s.desktopLyricsStyle),
                 Wrap(

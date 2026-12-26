@@ -87,7 +87,7 @@ void main() {
   );
 
   testWidgets(
-    'KaraokeLyricText renders smart pseudo-karaoke via CjkText.rich',
+    'KaraokeLyricText preserves the original CJK paragraph for simulated timing',
     (t) async {
       final app = AppState();
       addTearDown(app.dispose);

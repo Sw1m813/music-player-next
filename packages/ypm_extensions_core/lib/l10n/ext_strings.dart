@@ -470,9 +470,9 @@ class ExtStrings {
   String get desktopLyricsLockedBadge => _t('已锁定', 'Locked');
   String get desktopLyricsFontSizeLabel => _t('悬浮歌词字号', 'Lyrics Font Size');
   String get desktopLyricsTranslationLabel => _t('显示双语译文', 'Show Translation');
-  String get desktopLyricsWindowsOnly => _t(
-    '独立透明置顶悬浮歌词目前仅支持 Windows',
-    'Standalone transparent lyrics overlay is currently Windows-only',
+  String get desktopLyricsSupportedPlatforms => _t(
+    '独立透明置顶悬浮歌词目前支持 Windows 和 macOS',
+    'Standalone floating lyrics are available on Windows and macOS',
   );
   String get miniPlayerTitle => _t('迷你播控窗', 'Mini-Player');
   String get miniPlayerEnter => _t('切换到迷你窗', 'Switch to Mini-Player');

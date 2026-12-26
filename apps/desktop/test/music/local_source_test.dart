@@ -358,6 +358,20 @@ void main() {
     );
   });
 
+  test(
+    'a standalone track keeps local art without creating an album',
+    () async {
+      final folder = p.join(music, 'Loose files');
+      final audio = wav(p.join(folder, 'preview.wav'));
+      final artwork = File(p.join(folder, 'cover.png'))..writeAsBytesSync([1]);
+      await src.scan();
+      final entry = src.entries.singleWhere((e) => e.path == audio.path);
+      final album = src.track(entry).album;
+      expect((album.id, album.name), ('', ''));
+      expect(album.imageUrl, artwork.uri.toString());
+    },
+  );
+
   test('folder covers take precedence over embedded art', () async {
     final albumFolder = p.join(music, 'Embedded');
     const embedded = [0xFF, 0xD8, 0xFF, 0xD9];

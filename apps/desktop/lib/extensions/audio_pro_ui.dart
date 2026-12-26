@@ -338,7 +338,7 @@ class DesktopSystemWindowSection extends StatelessWidget {
   }
 }
 
-/// Full fine-grained settings section for the Windows desktop lyrics overlay.
+/// Full fine-grained settings section for the desktop lyrics overlay on Windows and macOS.
 class DesktopLyricsSettingsSection extends StatelessWidget {
   const DesktopLyricsSettingsSection({super.key, required this.app});
 
@@ -504,7 +504,7 @@ class DesktopLyricsSettingsSection extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: tx(
-                      s.desktopLyricsWindowsOnly,
+                      s.desktopLyricsSupportedPlatforms,
                       12,
                       w: w500,
                       c: P.muted,

@@ -11,15 +11,20 @@ class AppDelegate: FlutterAppDelegate {
 
   override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
     // Dock icon clicked while the main window is hidden: bring it back.
-    if !flag, let window = mainFlutterWindow {
+    if let window = mainFlutterWindow, !flag || !window.isVisible {
       window.makeKeyAndOrderFront(nil)
     }
     return true
   }
 
+  override func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    (mainFlutterWindow as? MainFlutterWindow)?.desktopLyrics.makeMenu()
+  }
+
   override func applicationWillTerminate(_ notification: Notification) {
     // Before super: the app exits there, before notification observers run.
     (mainFlutterWindow as? MainFlutterWindow)?.persistFrame()
+    (mainFlutterWindow as? MainFlutterWindow)?.desktopLyrics.close()
     GlobalHotkeys.shared.unregisterAll()
     // Runtime-only, but don't leave artwork behind in the terminating Dock tile.
     NSApp.applicationIconImage = nil

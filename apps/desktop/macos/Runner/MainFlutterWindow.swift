@@ -26,6 +26,7 @@ class MainFlutterWindow: NSWindow {
     orderOut(nil)
   }
 
+  let desktopLyrics = DesktopLyrics()
   private let frameStore = WindowFrameStore()
   private var pendingSave: DispatchWorkItem?
   private var windowChannel: FlutterMethodChannel?
@@ -153,6 +154,27 @@ class MainFlutterWindow: NSWindow {
       FlutterMethodChannel(
         name: "yesplaymusic/media", binaryMessenger: flutterViewController.engine.binaryMessenger))
     DynamicIsland.shared.mainWindow = self
+
+    let lyrics = FlutterMethodChannel(
+      name: "sonara/desktop_lyrics", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    desktopLyrics.send = { name, args in lyrics.invokeMethod(name, arguments: args) }
+    lyrics.setMethodCallHandler { [weak desktopLyrics] call, result in
+      guard let overlay = desktopLyrics else { return result(FlutterMethodNotImplemented) }
+      let args = call.arguments as? [String: Any] ?? [:]
+      switch call.method {
+      case "configure": overlay.configure(args)
+      case "update": overlay.update(args)
+      case "setCover": overlay.setCover((args["bytes"] as? FlutterStandardTypedData)?.data)
+      case "show": overlay.setVisible(true)
+      case "hide": overlay.setVisible(false)
+      case "setLocked": overlay.setLocked(args["locked"] as? Bool ?? false)
+      default: return result(FlutterMethodNotImplemented)
+      }
+      result(nil)
+    }
+    NotificationCenter.default.addObserver(
+      desktopLyrics, selector: #selector(DesktopLyrics.close(_:)),
+      name: NSWindow.willCloseNotification, object: self)
 
     // 全局快捷键：见 GlobalHotkeys。
     GlobalHotkeys.shared.mainWindow = self

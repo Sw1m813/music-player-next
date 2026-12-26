@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ypm_extensions_core/ypm_extensions_core.dart';
@@ -648,7 +646,7 @@ MenuSpec npMoreMenu(BuildContext context) {
                   onTap: () => app.setLyricsSourceId(p.id),
                 ),
             ],
-            if (Platform.isWindows)
+            if (app.desktopLyrics.supported)
               [
                 MenuItem(
                   '',
